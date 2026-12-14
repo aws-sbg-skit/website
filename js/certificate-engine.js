@@ -6,9 +6,10 @@
 (function (window) {
   'use strict';
 
-  // Standard A4 Landscape Dimensions at 96 DPI: 1123 x 794
+  // Logical template dimensions (A4 Landscape at 96 DPI) scaled 2x to 2246 x 1588 for crisp HiDPI text & QR
   const CANVAS_WIDTH = 1123;
   const CANVAS_HEIGHT = 794;
+  const RENDER_SCALE = 2;
 
   const TEMPLATES = {
     format1: {
@@ -17,15 +18,16 @@
       bgUrl: 'assets/certificates/template1.png',
       theme: 'dark',
       bgColor: '#161d26',
-      cardX: 580,
-      cardY: 420,
-      cardWidth: 490,
-      cardHeight: 200,
+      headerBox: { x: 60, y: 60, w: 506, h: 324, fill: '#00e582', centerX: 313, textColor: '#0b1416' },
+      cardX: 584,
+      cardY: 404,
+      cardWidth: 487,
+      cardHeight: 186,
       textColor: '#ffffff',
       subTextColor: '#cbd5e1',
       accentColor: '#00e676',
       badgeBg: 'rgba(0, 230, 118, 0.1)',
-      badgeBorder: 'rgba(0, 230, 118, 0.4)',
+      badgeBorder: 'rgba(255, 255, 255, 0.24)',
       qrDark: '#ffffff',
       qrLight: '#161d26'
     },
@@ -35,10 +37,11 @@
       bgUrl: 'assets/certificates/template2.png',
       theme: 'light',
       bgColor: '#ffffff',
-      cardX: 580,
-      cardY: 420,
-      cardWidth: 490,
-      cardHeight: 200,
+      headerBox: { x: 74, y: 72, w: 484, h: 306, fill: '#ad5cff', centerX: 316, textColor: '#0d0719' },
+      cardX: 584,
+      cardY: 404,
+      cardWidth: 487,
+      cardHeight: 186,
       textColor: '#111827',
       subTextColor: '#4b5563',
       accentColor: '#9333ea',
@@ -201,11 +204,21 @@
 
       const tpl = this.getTemplates()[templateKey] || this.templates.format1;
 
-      // Create High-Res Canvas
+      // Ensure web fonts are loaded before drawing onto high-DPI canvas
+      if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (fontErr) {}
+      }
+
+      // Create HiDPI 2x Canvas (2246 x 1588 physical pixels)
       const canvas = document.createElement('canvas');
-      canvas.width = CANVAS_WIDTH;
-      canvas.height = CANVAS_HEIGHT;
+      canvas.width = CANVAS_WIDTH * RENDER_SCALE;
+      canvas.height = CANVAS_HEIGHT * RENDER_SCALE;
       const ctx = canvas.getContext('2d');
+
+      ctx.save();
+      ctx.scale(RENDER_SCALE, RENDER_SCALE);
 
       // Enable smooth text & image rendering
       ctx.imageSmoothingEnabled = true;
@@ -221,19 +234,40 @@
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
       }
 
-      // 2. Clear Placeholder Text Region
-      // Bounding box (575 to 1090, 415 to 630) cleanly clears "Proudly present to",
-      // placeholder name and old description while leaving Tracy Wang's signature at y=635 intact.
-      const cardCenterX = 832;
-      ctx.fillStyle = tpl.bgColor;
-      ctx.fillRect(575, 415, 515, 215);
+      // 1b. Redraw Top-Left Header Text ("Certificate / AWS Student Builder Group...") crisply at 2x HiDPI
+      // Replacing the low-res baked raster text inside the solid colored header panel
+      if (tpl.headerBox) {
+        const hb = tpl.headerBox;
+        ctx.fillStyle = hb.fill;
+        ctx.fillRect(hb.x, hb.y, hb.w, hb.h);
 
-      // Re-draw single crisp "Proudly present to"
+        ctx.fillStyle = hb.textColor;
+        ctx.textAlign = 'center';
+
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
+        ctx.font = '600 44px "JetBrains Mono", monospace';
+        ctx.fillText('Certificate', hb.centerX, 212, hb.w - 32);
+
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0.2px';
+        ctx.font = '700 16px "Space Grotesk", "Inter", sans-serif';
+        ctx.fillText('AWS Student Builder Group at', hb.centerX, 260, hb.w - 32);
+
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0.1px';
+        ctx.font = '600 15px "Space Grotesk", "Inter", sans-serif';
+        ctx.fillText('Swami Keshvanand Institute of Technology (SKIT)', hb.centerX, 288, hb.w - 32);
+      }
+
+      // 2. Clear Placeholder Text Region ONLY inside right card borders (preserving x=1075 right border & y=595 divider)
+      const cardCenterX = 828;
+      ctx.fillStyle = tpl.bgColor;
+      ctx.fillRect(584, 404, 487, 186);
+
+      // Re-draw crisp "Proudly present to"
       ctx.fillStyle = tpl.theme === 'dark' ? '#94a3b8' : '#475569';
       ctx.font = '600 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.letterSpacing = '2px';
-      ctx.fillText('Proudly present to', cardCenterX, 444);
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+      ctx.fillText('Proudly present to', cardCenterX, 434);
 
       // 3. Draw Dynamic Participant Name in Bold Crisp Typography
       const cleanName = (attendeeName || 'Student Builder').trim();
@@ -242,78 +276,110 @@
       else if (cleanName.length > 20) nameFontSize = 27;
 
       ctx.fillStyle = tpl.theme === 'dark' ? '#ffffff' : '#090d16';
-      ctx.font = `800 ${nameFontSize}px "Space Grotesk", -apple-system, sans-serif`;
+      ctx.font = `700 ${nameFontSize}px "Space Grotesk", "Inter", -apple-system, sans-serif`;
       ctx.textAlign = 'center';
-      ctx.letterSpacing = '0.5px';
-      ctx.fillText(cleanName, cardCenterX, 492);
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0.4px';
+      ctx.fillText(cleanName, cardCenterX, 480);
 
       // 4. Draw Role & Event Description Paragraph
       const paragraphText = buildRoleParagraph(role, eventTitle, eventDescription, eventDate, customText);
       ctx.fillStyle = tpl.theme === 'dark' ? '#cbd5e1' : '#334155';
-      ctx.font = '500 13.5px "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.font = '500 13.5px "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
-      ctx.letterSpacing = '0.1px';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0.1px';
 
-      const maxTextWidth = 460;
+      const maxTextWidth = 450;
       const lines = wrapText(ctx, paragraphText, maxTextWidth);
-      const lineHeight = 21;
-      const startY = 530;
+      const lineHeight = 20;
+      const startY = 514;
 
       lines.forEach((line, idx) => {
         ctx.fillText(line, cardCenterX, startY + (idx * lineHeight));
       });
 
-      // 5. Draw Monospace Verifiable ID Badge (positioned safely at y=598 above signature)
+      // 5. Draw Monospace Verifiable ID Badge (safely above y=595 horizontal divider line)
       const cleanId = (certificateId || generateUniqueCertId()).toUpperCase();
       ctx.textAlign = 'center';
-      ctx.font = '700 11px "JetBrains Mono", monospace';
-      ctx.letterSpacing = '1px';
+      ctx.font = '700 11.5px "JetBrains Mono", monospace';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
       ctx.fillStyle = tpl.theme === 'dark' ? '#00e676' : '#9333ea';
-      ctx.fillText(`ID: ${cleanId}`, cardCenterX, 598);
+      ctx.fillText(`ID: ${cleanId}`, cardCenterX, 576);
 
-      // 6. Draw Real Verifiable QR Code
+      // 6. Draw Large, Pixel-Snapped High-Clarity Verifiable QR Code
       const verifyUrl = `${effectiveBaseUrl}/verify.html?id=${encodeURIComponent(cleanId)}`;
       try {
         if (typeof window.qrcode === 'function') {
-          const qr = window.qrcode(0, 'M');
+          // Error Correction 'L' keeps QR compact (33x33 modules instead of 37x37), making modules larger & effortless to scan
+          const qr = window.qrcode(0, 'L');
           qr.addData(verifyUrl);
           qr.make();
           const moduleCount = qr.getModuleCount();
-          const qrSize = 54;
-          const cellSize = qrSize / moduleCount;
-          const qrX = 992;
-          const qrY = 642;
 
-          // QR Code Background Box
-          ctx.fillStyle = tpl.bgColor;
-          ctx.fillRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
+          // Calculate exact integer physical pixel cell size on 2x canvas to eliminate module bleeding/blur
+          const targetQrPhysPx = 176; // ~88px logical
+          const cellPhysPx = Math.max(4, Math.floor(targetQrPhysPx / moduleCount));
+          const actualQrPhysPx = moduleCount * cellPhysPx; // e.g. 33 * 5 = 165 physical px (82.5 logical px)
+          const quietPhysPx = 12; // 6px logical clean quiet zone on all 4 sides
+
+          const qrAreaCenterLogicalX = 1010;
+          const qrPhysCenterX = Math.round(qrAreaCenterLogicalX * RENDER_SCALE);
+          const qrPhysX = qrPhysCenterX - Math.floor(actualQrPhysPx / 2);
+          const qrPhysY = Math.round(612 * RENDER_SCALE);
+
+          // Draw QR in exact physical pixels with smoothing disabled
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.imageSmoothingEnabled = false;
+
+          // Clean quiet-zone background + subtle outer border
+          const boxX = qrPhysX - quietPhysPx;
+          const boxY = qrPhysY - quietPhysPx;
+          const boxSize = actualQrPhysPx + (quietPhysPx * 2);
+
+          ctx.fillStyle = tpl.qrLight || tpl.bgColor;
+          ctx.fillRect(boxX, boxY, boxSize, boxSize);
+
           ctx.strokeStyle = tpl.badgeBorder;
-          ctx.lineWidth = 1;
-          ctx.strokeRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(boxX + 1, boxY + 1, boxSize - 2, boxSize - 2);
 
-          // Draw QR Modules
+          // Draw exact crisp integer QR modules (no fractional rounding or overlap)
+          ctx.fillStyle = tpl.qrDark || (tpl.theme === 'dark' ? '#ffffff' : '#111827');
           for (let row = 0; row < moduleCount; row++) {
             for (let col = 0; col < moduleCount; col++) {
-              ctx.fillStyle = qr.isDark(row, col) ? (tpl.qrDark || (tpl.theme === 'dark' ? '#ffffff' : '#111827')) : tpl.bgColor;
-              ctx.fillRect(qrX + col * cellSize, qrY + row * cellSize, Math.ceil(cellSize), Math.ceil(cellSize));
+              if (qr.isDark(row, col)) {
+                ctx.fillRect(
+                  qrPhysX + col * cellPhysPx,
+                  qrPhysY + row * cellPhysPx,
+                  cellPhysPx,
+                  cellPhysPx
+                );
+              }
             }
           }
+          ctx.restore();
 
-          // Small "SCAN TO VERIFY" caption below QR
-          ctx.fillStyle = tpl.theme === 'dark' ? '#94a3b8' : '#475569';
-          ctx.font = '600 7.5px "JetBrains Mono", monospace';
+          const qrBottomLogicalY = (qrPhysY + actualQrPhysPx + quietPhysPx) / RENDER_SCALE;
+
+          // Crisp "SCAN TO VERIFY" caption below QR
+          if ('letterSpacing' in ctx) ctx.letterSpacing = '0.6px';
+          ctx.fillStyle = tpl.theme === 'dark' ? '#cbd5e1' : '#334155';
+          ctx.font = '700 8px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
-          ctx.fillText('SCAN TO VERIFY', qrX + (qrSize / 2), qrY + qrSize + 9);
+          ctx.fillText('SCAN TO VERIFY', qrAreaCenterLogicalX, qrBottomLogicalY + 13);
 
           // Render live verification site domain below QR caption
           const displayDomain = effectiveBaseUrl.replace(/^https?:\/\//, '').replace(/\/+$/, '');
-          ctx.fillStyle = tpl.theme === 'dark' ? 'rgba(148, 163, 184, 0.75)' : 'rgba(71, 85, 105, 0.75)';
-          ctx.font = '500 6.5px "JetBrains Mono", monospace';
-          ctx.fillText(displayDomain, qrX + (qrSize / 2), qrY + qrSize + 19);
+          if ('letterSpacing' in ctx) ctx.letterSpacing = '0.2px';
+          ctx.fillStyle = tpl.theme === 'dark' ? 'rgba(203, 213, 225, 0.8)' : 'rgba(51, 65, 85, 0.8)';
+          ctx.font = '500 7px "JetBrains Mono", monospace';
+          ctx.fillText(displayDomain, qrAreaCenterLogicalX, qrBottomLogicalY + 24);
         }
       } catch (qrErr) {
         console.warn('QR Code rendering skipped:', qrErr);
       }
+
+      ctx.restore();
 
       return {
         canvas,

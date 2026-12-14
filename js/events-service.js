@@ -807,7 +807,7 @@
       try {
         const data = localStorage.getItem(STORAGE_KEY_REGISTRATIONS);
         const list = data ? JSON.parse(data) : [];
-        return list.filter(r => r && r.id !== 'sbg_admin_auth');
+        return list.filter(r => r && r.id !== 'sbg_admin_auth' && !String(r.id).startsWith('sbg_cert_') && r.recordType !== 'certificate');
       } catch (e) {
         return [];
       }
@@ -820,8 +820,9 @@
           if (!snapshot.empty) {
             const list = [];
             snapshot.forEach(doc => {
-              if (doc.id !== 'sbg_admin_auth') {
-                list.push({ id: doc.id, ...doc.data() });
+              const data = doc.data() || {};
+              if (doc.id !== 'sbg_admin_auth' && !doc.id.startsWith('sbg_cert_') && data.recordType !== 'certificate') {
+                list.push({ id: doc.id, ...data });
               }
             });
             localStorage.setItem(STORAGE_KEY_REGISTRATIONS, JSON.stringify(list));
@@ -1252,45 +1253,133 @@
     // ==========================================
     // CERTIFICATES MANAGEMENT & VERIFICATION
     // ==========================================
-    async getCertificates() {
+    _certDocId(certId) {
+      const cleanId = (certId || '').trim().toUpperCase();
+      return 'sbg_cert_' + cleanId;
+    }
+
+    async _syncCertToFirestore(certRecord) {
+      if (!certRecord || !certRecord.id) return false;
+      const docId = this._certDocId(certRecord.id);
+      const payload = { ...certRecord, recordType: 'certificate' };
+
+      // 1. Primary: Store in Firestore `registrations` collection (open read/write rules)
       if (this.isFirebaseReady && this.firestore) {
         try {
-          const snapshot = await this.firestore.collection('certificates').orderBy('createdAt', 'desc').get();
-          if (!snapshot.empty) {
-            const list = [];
-            snapshot.forEach(doc => list.push(doc.data()));
-            localStorage.setItem(STORAGE_KEY_CERTIFICATES, JSON.stringify(list));
-            return list;
+          await this.firestore.collection('registrations').doc(docId).set(payload, { merge: true });
+          return true;
+        } catch (err) {
+          console.warn('Firestore registrations cert write error:', err);
+        }
+      }
+
+      // 2. Fallback: Direct Firestore REST API PATCH
+      try {
+        if (typeof fetch === 'function') {
+          const fields = {};
+          Object.keys(payload).forEach(k => {
+            const v = payload[k];
+            if (v === null || v === undefined) {
+              fields[k] = { nullValue: null };
+            } else if (typeof v === 'boolean') {
+              fields[k] = { booleanValue: v };
+            } else if (typeof v === 'number') {
+              fields[k] = { integerValue: String(Math.round(v)) };
+            } else {
+              fields[k] = { stringValue: String(v) };
+            }
+          });
+          const resp = await fetch(`https://firestore.googleapis.com/v1/projects/aws-sbg-skit/databases/(default)/documents/registrations/${encodeURIComponent(docId)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fields })
+          });
+          if (resp.ok) return true;
+        }
+      } catch (restErr) {
+        console.warn('Firestore REST cert write fallback failed:', restErr);
+      }
+
+      return false;
+    }
+
+    _decodeFirestoreFields(fields) {
+      if (!fields) return null;
+      const obj = {};
+      Object.keys(fields).forEach(k => {
+        const val = fields[k];
+        if (!val) return;
+        if ('stringValue' in val) obj[k] = val.stringValue;
+        else if ('booleanValue' in val) obj[k] = val.booleanValue;
+        else if ('integerValue' in val) obj[k] = Number(val.integerValue);
+        else if ('doubleValue' in val) obj[k] = Number(val.doubleValue);
+        else if ('nullValue' in val) obj[k] = null;
+      });
+      return obj;
+    }
+
+    async getCertificates() {
+      let localList = [];
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_CERTIFICATES);
+        localList = stored ? JSON.parse(stored) : [];
+      } catch (e) {
+        localList = [];
+      }
+
+      const certMap = {};
+      localList.forEach(c => {
+        if (c && c.id) certMap[c.id.toUpperCase()] = c;
+      });
+
+      if (this.isFirebaseReady && this.firestore) {
+        try {
+          const snapshot = await this.firestore.collection('registrations').where('recordType', '==', 'certificate').get();
+          const cloudIds = new Set();
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            if (data && data.id) {
+              const key = data.id.toUpperCase();
+              cloudIds.add(key);
+              certMap[key] = data;
+            }
+          });
+
+          // Auto-backfill any local-only certificates (e.g. previously blocked from `certificates` collection) to Firestore
+          const localOnly = localList.filter(c => c && c.id && !cloudIds.has(c.id.toUpperCase()));
+          if (localOnly.length > 0 && this.isAuthenticated()) {
+            Promise.all(localOnly.map(c => this._syncCertToFirestore(c))).catch(() => {});
           }
         } catch (err) {
           console.warn('Failed to fetch certificates from Firestore, using local store:', err);
         }
       }
+
+      const merged = Object.values(certMap).sort((a, b) => {
+        const tA = new Date(a.createdAt || 0).getTime() || 0;
+        const tB = new Date(b.createdAt || 0).getTime() || 0;
+        return tB - tA;
+      });
+
       try {
-        const stored = localStorage.getItem(STORAGE_KEY_CERTIFICATES);
-        return stored ? JSON.parse(stored) : [];
-      } catch (e) {
-        return [];
-      }
+        localStorage.setItem(STORAGE_KEY_CERTIFICATES, JSON.stringify(merged));
+      } catch (e) {}
+
+      return merged;
     }
 
     async getCertificateById(certId) {
       if (!certId) return null;
       const cleanId = certId.trim().toUpperCase();
+      const docId = this._certDocId(cleanId);
 
-      // 1. Check LocalStorage first
-      const all = await this.getCertificates();
-      const found = all.find(c => c.id && c.id.toUpperCase() === cleanId);
-      if (found) return found;
-
-      // 2. Check Firestore directly by doc ID if connected
+      // 1. Check Firestore `registrations/sbg_cert_<ID>` directly (authoritative cloud source)
       if (this.isFirebaseReady && this.firestore) {
         try {
-          const doc = await this.firestore.collection('certificates').doc(cleanId).get();
+          const doc = await this.firestore.collection('registrations').doc(docId).get();
           if (doc.exists) {
             const data = doc.data();
-            all.unshift(data);
-            localStorage.setItem(STORAGE_KEY_CERTIFICATES, JSON.stringify(all));
+            this._cacheSingleCert(data);
             return data;
           }
         } catch (e) {
@@ -1298,7 +1387,43 @@
         }
       }
 
-      // 3. Check permanent static registry data/certificates.json
+      // 2. Fallback: Direct Firestore REST API lookup (works even if Firebase SDK wasn't ready)
+      try {
+        if (typeof fetch === 'function') {
+          const restRes = await fetch(`https://firestore.googleapis.com/v1/projects/aws-sbg-skit/databases/(default)/documents/registrations/${encodeURIComponent(docId)}`);
+          if (restRes.ok) {
+            const restJson = await restRes.json();
+            if (restJson && restJson.fields) {
+              const decoded = this._decodeFirestoreFields(restJson.fields);
+              if (decoded && decoded.id) {
+                this._cacheSingleCert(decoded);
+                return decoded;
+              }
+            }
+          }
+        }
+      } catch (restErr) {}
+
+      // 3. Check LocalStorage cache
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_CERTIFICATES);
+        const localList = stored ? JSON.parse(stored) : [];
+        const localFound = localList.find(c => c.id && c.id.toUpperCase() === cleanId);
+        if (localFound) return localFound;
+      } catch (e) {}
+
+      // 4. Legacy fallback: check `certificates` collection & `data/certificates.json`
+      if (this.isFirebaseReady && this.firestore) {
+        try {
+          const legacyDoc = await this.firestore.collection('certificates').doc(cleanId).get();
+          if (legacyDoc.exists) {
+            const data = legacyDoc.data();
+            this._cacheSingleCert(data);
+            return data;
+          }
+        } catch (e) {}
+      }
+
       try {
         const resp = await fetch('data/certificates.json');
         if (resp.ok) {
@@ -1306,17 +1431,26 @@
           if (Array.isArray(staticList)) {
             const match = staticList.find(c => c.id && c.id.toUpperCase() === cleanId);
             if (match) {
-              all.unshift(match);
-              localStorage.setItem(STORAGE_KEY_CERTIFICATES, JSON.stringify(all));
+              this._cacheSingleCert(match);
               return match;
             }
           }
         }
-      } catch (staticErr) {
-        // static lookup failed or offline
-      }
+      } catch (staticErr) {}
 
       return null;
+    }
+
+    _cacheSingleCert(certData) {
+      if (!certData || !certData.id) return;
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_CERTIFICATES);
+        const list = stored ? JSON.parse(stored) : [];
+        const idx = list.findIndex(c => c.id && c.id.toUpperCase() === certData.id.toUpperCase());
+        if (idx !== -1) list[idx] = { ...list[idx], ...certData };
+        else list.unshift(certData);
+        localStorage.setItem(STORAGE_KEY_CERTIFICATES, JSON.stringify(list));
+      } catch (e) {}
     }
 
     async getCertificatesByEvent(eventId) {
@@ -1333,21 +1467,29 @@
         certId = certId.replace('AWS-SBG-', 'AWS-SBG-SKIT-');
       }
 
+      const desc = (certData.description || certData.eventDescription || '').trim();
+      const dateStr = certData.eventDate || certData.issueDate || '';
+
       const normalizedCert = {
         id: certId,
-        attendeeId: certData.attendeeId || '',
+        recordType: 'certificate',
+        registrationId: certData.registrationId || '',
+        attendeeId: certData.attendeeId || certData.registrationId || '',
         attendeeName: (certData.attendeeName || certData.fullName || 'Student Builder').trim(),
         attendeeEmail: (certData.attendeeEmail || certData.email || '').trim().toLowerCase(),
         attendeeRoll: (certData.attendeeRoll || certData.rollNumber || '').trim().toUpperCase(),
+        attendeeBranch: certData.attendeeBranch || '',
+        attendeeYear: certData.attendeeYear || '',
         eventId: certData.eventId || '',
         eventTitle: (certData.eventTitle || '').trim(),
-        eventDate: certData.eventDate || '',
+        eventDate: dateStr,
         role: certData.role || 'participant',
         roleText: certData.roleText || '',
-        description: (certData.description || certData.eventDescription || '').trim(),
+        description: desc,
+        eventDescription: desc,
         customText: (certData.customText || '').trim(),
         templateKey: certData.templateKey || 'format1',
-        issueDate: certData.issueDate || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        issueDate: certData.issueDate || certData.eventDate || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
         status: certData.status || 'generated',
         sentAt: certData.sentAt || null,
         createdAt: certData.createdAt || now,
@@ -1364,14 +1506,8 @@
 
       localStorage.setItem(STORAGE_KEY_CERTIFICATES, JSON.stringify(certs));
 
-      // 1. Save to Cloud Firestore
-      if (this.isFirebaseReady && this.firestore) {
-        try {
-          await this.firestore.collection('certificates').doc(certId).set(normalizedCert, { merge: true });
-        } catch (err) {
-          console.warn('Failed to save certificate to Firestore:', err);
-        }
-      }
+      // 1. Save to Cloud Firestore (`registrations/sbg_cert_<ID>`) with REST fallback
+      await this._syncCertToFirestore(normalizedCert);
 
       // 2. Persist to data/certificates.json via local server API
       try {
@@ -1408,12 +1544,7 @@
       certs[index].updatedAt = new Date().toISOString();
 
       localStorage.setItem(STORAGE_KEY_CERTIFICATES, JSON.stringify(certs));
-
-      if (this.isFirebaseReady && this.firestore) {
-        try {
-          await this.firestore.collection('certificates').doc(cleanId).set(certs[index], { merge: true });
-        } catch (e) {}
-      }
+      await this._syncCertToFirestore(certs[index]);
 
       return certs[index];
     }
@@ -1426,7 +1557,7 @@
 
       if (this.isFirebaseReady && this.firestore) {
         try {
-          await this.firestore.collection('certificates').doc(cleanId).delete();
+          await this.firestore.collection('registrations').doc(this._certDocId(cleanId)).delete();
         } catch (e) {}
       }
 

@@ -55,7 +55,7 @@
   }
 
   async function renderValidCertificate(cert) {
-    const issueDateStr = cert.issueDate || '2026';
+    const issueDateStr = cert.eventDate || cert.issueDate || '2026';
     const cleanRole = formatRoleName(cert.role);
     const liveBaseUrl = (engine && typeof engine.getLiveVerifyBaseUrl === 'function')
       ? engine.getLiveVerifyBaseUrl()
@@ -155,8 +155,8 @@
       const renderResult = await engine.renderCertificate({
         attendeeName: cert.attendeeName,
         eventTitle: cert.eventTitle,
-        eventDescription: cert.description,
-        eventDate: cert.issueDate,
+        eventDescription: cert.eventDescription || cert.description || '',
+        eventDate: cert.eventDate || cert.issueDate,
         role: cert.role,
         customText: cert.customText,
         templateKey: cert.templateKey || 'format1',

@@ -1281,6 +1281,7 @@
       eventId: ev ? ev.id : reg.eventId,
       eventTitle: ev ? ev.title : 'AWS SBG SKIT Event',
       eventDate: issueDate,
+      issueDate: issueDate,
       eventDescription: desc,
       registrationId: reg.id,
       attendeeName: attendeeName,
