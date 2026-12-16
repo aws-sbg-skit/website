@@ -1,11 +1,11 @@
 /* AWS SBG SKIT - Admin Portal Stylesheet */
 :root {
-  --bg: #0a1018;
-  --bg-panel: #101a26;
-  --bg-panel-2: #16222f;
-  --bg-card: #121d2b;
-  --bg-input: #0c141e;
-  --orange: #ff9900;
+  --bg: #000000;
+  --bg-panel: #0a0a0a;
+  --bg-panel-2: #141414;
+  --bg-card: #0e0e0e;
+  --bg-input: #000000;
+  --orange: #ff6200;
   --orange-light: #ffc94d;
   --blue: #29b6d8;
   --blue-light: #5edbf5;
@@ -62,10 +62,37 @@ html {
   height: 34px;
   border-radius: 9px;
   object-fit: cover;
-  box-shadow: 0 0 0 1px rgba(255, 153, 0, 0.4), 0 6px 18px rgba(255, 153, 0, 0.25);
+  background: #000000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 6px 18px rgba(5, 120, 255, 0.2), 0 0 14px rgba(255, 98, 0, 0.18);
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
+}
+.aws-lockup-img {
+  height: 34px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.logo:hover .aws-lockup-img {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.48);
+}
+@media (max-width: 768px) {
+  .aws-lockup-img {
+    height: 28px;
+    max-width: 58vw;
+  }
+}
+@media (max-width: 480px) {
+  .aws-lockup-img {
+    height: 24px;
+    max-width: 54vw;
+  }
 }
 .logo small {
   display: block;
@@ -101,21 +128,16 @@ body {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(255, 153, 0, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 153, 0, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
 .bg-glow {
-  position: fixed;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.25;
+  display: none !important;
 }
-.bg-glow.g1 { width: 450px; height: 450px; background: var(--orange); top: -100px; left: -100px; }
-.bg-glow.g2 { width: 450px; height: 450px; background: var(--blue); bottom: -100px; right: -100px; }
+.bg-glow.g1 { width: 450px; height: 450px; background: radial-gradient(circle, #ff6200, #ffb020); opacity: 0.16; top: -100px; left: -100px; }
+.bg-glow.g2 { width: 450px; height: 450px; background: radial-gradient(circle, #ff4d8b, #b052ff); opacity: 0.15; bottom: -100px; right: -100px; }
 
 /* ===================================================
    LOGIN VIEW

@@ -1,10 +1,10 @@
 /* AWS SBG SKIT - Certificate Verification Portal Styles */
 
 :root {
-  --bg-deep: #0a1018;
-  --bg-panel: #101a26;
-  --bg-card: #0f1722;
-  --bg-card-hover: #141f2e;
+  --bg-deep: #000000;
+  --bg-panel: #0a0a0a;
+  --bg-card: #0a0a0a;
+  --bg-card-hover: #141414;
   --border: rgba(255, 255, 255, 0.08);
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-highlight: rgba(0, 230, 118, 0.4);
@@ -65,10 +65,37 @@ html {
   height: 34px;
   border-radius: 9px;
   object-fit: cover;
-  box-shadow: 0 0 0 1px rgba(255, 153, 0, 0.4), 0 6px 18px rgba(255, 153, 0, 0.25);
+  background: #000000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 6px 18px rgba(5, 120, 255, 0.2), 0 0 14px rgba(255, 98, 0, 0.18);
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
+}
+.aws-lockup-img {
+  height: 34px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.logo:hover .aws-lockup-img {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.48);
+}
+@media (max-width: 768px) {
+  .aws-lockup-img {
+    height: 28px;
+    max-width: 58vw;
+  }
+}
+@media (max-width: 480px) {
+  .aws-lockup-img {
+    height: 24px;
+    max-width: 54vw;
+  }
 }
 .logo small {
   display: block;
@@ -87,21 +114,16 @@ html {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(255, 153, 0, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 153, 0, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
 .bg-glow {
-  position: fixed;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.22;
+  display: none !important;
 }
-.bg-glow.g1 { width: 500px; height: 500px; background: var(--orange); top: -120px; left: -100px; }
-.bg-glow.g2 { width: 450px; height: 450px; background: var(--blue); bottom: 10%; right: -100px; }
+.bg-glow.g1 { width: 500px; height: 500px; background: radial-gradient(circle, #ff6200, #ffb020); opacity: 0.15; top: -120px; left: -100px; }
+.bg-glow.g2 { width: 450px; height: 450px; background: radial-gradient(circle, #ff4d8b, #b052ff); opacity: 0.14; bottom: 10%; right: -100px; }
 
 body.verify-page {
   background-color: var(--bg-deep);

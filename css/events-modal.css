@@ -35,10 +35,10 @@
   max-width: 560px;
   max-height: 90vh;
   overflow-y: auto;
-  background: #101a26;
-  border: 1px solid rgba(255, 153, 0, 0.4);
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 20px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 153, 0, 0.12);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
   transform: translateY(20px) scale(0.97);
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   position: relative;
@@ -54,7 +54,7 @@
   padding: 24px 64px 18px 28px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 153, 0, 0.06) 0%, transparent 100%);
+  background: linear-gradient(180deg, rgba(255, 98, 0, 0.08) 0%, transparent 100%);
 }
 
 .reg-modal-close {
@@ -82,7 +82,7 @@
 .reg-modal-close:hover {
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
-  border-color: rgba(255, 153, 0, 0.5);
+  border-color: rgba(255, 98, 0, 0.5);
   transform: scale(1.05);
 }
 
@@ -91,7 +91,7 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: #ff9900;
+  color: #ffc94d;
   margin-bottom: 6px;
   display: flex;
   align-items: center;
@@ -139,7 +139,7 @@
 }
 
 .reg-form-group label span.req {
-  color: #ff9900;
+  color: #ff6200;
   margin-left: 2px;
 }
 
@@ -158,8 +158,8 @@
 .reg-input {
   width: 100%;
   padding: 11px 14px;
-  background: #0a1018;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 10px;
   color: #eaf0f5;
   font-size: 14px;
@@ -170,9 +170,9 @@
 }
 
 .reg-input:focus {
-  border-color: #ff9900;
-  box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.15);
-  background: #0f1925;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+  background: #0e0e0e;
 }
 
 .reg-input.is-invalid {
@@ -235,10 +235,10 @@ textarea.reg-input {
 .reg-submit-btn {
   width: 100%;
   padding: 13px 20px;
-  background: linear-gradient(135deg, #ffc94d, #ff9900);
+  background: #ffffff;
   border: none;
   border-radius: 10px;
-  color: #0a1018;
+  color: #05080f;
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;
@@ -247,14 +247,14 @@ textarea.reg-input {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 6px 20px rgba(255, 153, 0, 0.35);
+  box-shadow: 0 6px 20px rgba(255, 98, 0, 0.28);
   margin-top: 10px;
 }
 
 .reg-submit-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(255, 153, 0, 0.5);
-  background: linear-gradient(135deg, #ffd67a, #ffa71a);
+  box-shadow: 0 8px 28px rgba(255, 98, 0, 0.4), 0 4px 16px rgba(255, 77, 139, 0.28);
+  background: #ffffff;
 }
 
 .reg-submit-btn:disabled {
@@ -300,9 +300,9 @@ textarea.reg-input {
 
 .reg-id-badge {
   display: inline-block;
-  background: rgba(255, 153, 0, 0.12);
-  border: 1px dashed #ff9900;
-  color: #ffc94d;
+  background: rgba(110, 231, 80, 0.12);
+  border: 1px dashed #6ee750;
+  color: #bef264;
   font-family: 'JetBrains Mono', monospace;
   font-size: 16px;
   font-weight: 700;

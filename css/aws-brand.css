@@ -1,0 +1,641 @@
+/* =========================================================
+   AWS Brand Refresh Theme & Kinetic Glyph System
+   Pure #000000 Black Canvas + Vibrant 5-Hue AWS Glyphs
+   ========================================================= */
+
+:root {
+  --bg: #000000;
+  --bg-panel: #0a0a0a;
+  --bg-panel-2: #141414;
+  --orange: #ff6200;
+  --orange-light: #ffffff;
+  --blue: #0578ff;
+  --text: #ffffff;
+  --text-dim: #a1a1aa;
+  --text-dimmer: #71717a;
+  --border: rgba(255, 255, 255, 0.11);
+  --border-bright: rgba(255, 255, 255, 0.28);
+  --aws-br-orange: #ff6200;
+  --aws-br-green: #6ee750;
+  --aws-br-blue: #0578ff;
+  --aws-br-purple: #b052ff;
+  --aws-br-pink: #ff4d8b;
+}
+
+html,
+body {
+  background: #000000 !important;
+  color: #ffffff;
+}
+
+::selection {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000 !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #52525b !important;
+}
+
+/* Remove murky colored ambient fog & clouds — keep pure #000000 black */
+.bg-glow,
+.sky-clouds {
+  display: none !important;
+}
+
+/* Subtle crisp monochrome grid on pure #000000 black */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) !important;
+}
+
+/* Top scroll progress bar with 5-hue brand refresh spectrum */
+.progress-bar {
+  background: linear-gradient(90deg, #ff6200, #6ee750, #0578ff, #b052ff, #ff4d8b) !important;
+  box-shadow: none !important;
+}
+
+/* Section flow divider lines (5-hue Brand Refresh hairline) */
+.section::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 98, 0, 0.65) 18%,
+    rgba(110, 231, 80, 0.65) 36%,
+    rgba(5, 120, 255, 0.65) 54%,
+    rgba(176, 82, 255, 0.65) 72%,
+    rgba(255, 77, 139, 0.65) 86%,
+    transparent
+  ) !important;
+  opacity: 0.6 !important;
+}
+
+/* Scrolled header pure black glass */
+header.scrolled {
+  background: rgba(0, 0, 0, 0.88) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Nav link underline & logo */
+nav ul a::after {
+  background: linear-gradient(90deg, #ff6200, #6ee750, #0578ff, #b052ff, #ff4d8b) !important;
+}
+
+.logo:hover {
+  text-shadow: none !important;
+}
+
+.logo-mark {
+  background: #000000 !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.logo:hover .logo-mark {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Horizontal Modular Brand Refresh Lockup */
+.aws-lockup-img {
+  height: 36px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.logo:hover .aws-lockup-img {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.48);
+}
+
+@media (max-width: 768px) {
+  .aws-lockup-img {
+    height: 30px;
+    max-width: 58vw;
+  }
+}
+
+@media (max-width: 480px) {
+  .aws-lockup-img {
+    height: 24px;
+    max-width: 56vw;
+  }
+}
+
+/* Pure High-Contrast White Primary Buttons on Black */
+.btn-primary {
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+.btn-primary:hover {
+  background: #f4f4f5 !important;
+  color: #000000 !important;
+  box-shadow: 0 8px 26px rgba(255, 255, 255, 0.16) !important;
+}
+
+.btn-ghost {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.btn-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Pure Black Panels */
+.event-card,
+.stat-card,
+.team-card,
+.review-card,
+.builder-info-card,
+.builder-qr-card,
+.bc-do-card,
+.bc-step-card,
+.wa-card,
+.contact-form,
+.site-footer,
+.gl-card,
+.game-modal-inner {
+  background: #0a0a0a !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+.event-card:hover,
+.team-card:hover,
+.bc-do-card:hover,
+.bc-step-card:hover,
+.builder-info-card:hover,
+.builder-qr-card:hover {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Kickers & Spotlight */
+.kicker {
+  color: #ffffff !important;
+}
+
+.kicker::before {
+  width: 28px !important;
+  height: 3px !important;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ff6200, #6ee750, #0578ff, #b052ff, #ff4d8b) !important;
+}
+
+.kicker:hover {
+  color: #ffffff !important;
+}
+
+.spotlight::before {
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.07),
+    transparent 70%
+  ) !important;
+}
+
+/* Hero Typography Spectrum */
+.hero h1 .accent,
+.hero h1 .accent-green {
+  background: linear-gradient(
+    105deg,
+    #ff6200 0%,
+    #6ee750 28%,
+    #0578ff 52%,
+    #b052ff 74%,
+    #ff4d8b 92%,
+    #ff6200 100%
+  ) !important;
+  background-size: 220% auto !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.mh-gradient h1 .line span.accent,
+.mh-gradient h1 .line span.accent-green {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.mh-gradient .btn-primary {
+  background: linear-gradient(90deg, #ff6200, #ff4d8b) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+/* Full-Bleed Hero Kinetic AWS Glyph Cascade (flush right & bottom like AWS site) */
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+}
+
+.hero-inner {
+  grid-template-columns: minmax(0, 620px) !important;
+  justify-content: start !important;
+  position: relative;
+  z-index: 2;
+}
+
+.aws-mosaic-bleed {
+  position: absolute;
+  top: 80px;
+  right: 0;
+  bottom: 0;
+  width: min(calc(100vh - 80px), 48vw);
+  height: min(calc(100vh - 80px), 48vw);
+  margin-top: auto;
+  background: transparent;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  z-index: 1;
+}
+
+.aws-mosaic-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 0;
+  background: transparent;
+}
+
+.aws-m-cell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+.aws-m-tile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  will-change: transform;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.aws-m-tile svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.aws-m-tile.is-anchor-aws {
+  background: #000000;
+  padding: 0;
+}
+
+.aws-m-tile.is-anchor-grid {
+  background: #000000;
+  padding: 0;
+}
+
+.aws-m-tile.enter-down {
+  transform: translate3d(0, -102%, 0);
+}
+
+.aws-m-tile.enter-left {
+  transform: translate3d(102%, 0, 0);
+}
+
+.aws-m-tile.enter-right {
+  transform: translate3d(-102%, 0, 0);
+}
+
+.aws-m-tile.enter-up {
+  transform: translate3d(0, 102%, 0);
+}
+
+.aws-m-tile.is-leaving {
+  transform: scale(0.9);
+  opacity: 0;
+}
+
+/* =========================================================
+   Scroll-Scrubbed Glyph Assembly Story (Pure Black)
+   ========================================================= */
+.scroll-story {
+  height: 190vh !important;
+  background: #000000 !important;
+}
+
+.scroll-story-inner {
+  background: #000000 !important;
+}
+
+.story-grid g:first-child {
+  stroke: rgba(255, 255, 255, 0.08) !important;
+}
+
+.story-grid g:last-child {
+  stroke: rgba(255, 255, 255, 0.06) !important;
+}
+
+.story-core {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.12),
+    transparent 70%
+  ) !important;
+}
+
+.story-shape {
+  width: 72px !important;
+  height: 72px !important;
+}
+
+.story-shape svg {
+  border-radius: 14px;
+  overflow: hidden;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.9));
+}
+
+.story-text .kicker {
+  justify-content: center;
+}
+
+.story-glyph-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.story-color-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #e4e4e7;
+  letter-spacing: 0.3px;
+}
+
+.story-color-pill i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* =========================================================
+   About Flip Cards & Stats
+   ========================================================= */
+.stat-num {
+  animation: none !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+.glyph-flip-tile {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  overflow: hidden;
+  padding: 0 !important;
+}
+
+.glyph-flip-tile svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.glyph-flip-label {
+  position: absolute;
+  bottom: 7px;
+  right: 9px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.82);
+  background: rgba(255, 255, 255, 0.45);
+  padding: 2px 6px;
+  border-radius: 4px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+/* =========================================================
+   Timeline & Events — Crisp Black Cards + 5-Color Dots
+   ========================================================= */
+.timeline::before {
+  background: linear-gradient(
+    180deg,
+    #ff6200 0%,
+    #6ee750 25%,
+    #0578ff 50%,
+    #b052ff 75%,
+    #ff4d8b 100%
+  ) !important;
+}
+
+.tl-item:nth-child(5n+1) .tl-dot { border-color: #ff6200 !important; box-shadow: 0 0 0 4px rgba(255, 98, 0, 0.2) !important; }
+.tl-item:nth-child(5n+2) .tl-dot { border-color: #6ee750 !important; box-shadow: 0 0 0 4px rgba(110, 231, 80, 0.2) !important; }
+.tl-item:nth-child(5n+3) .tl-dot { border-color: #0578ff !important; box-shadow: 0 0 0 4px rgba(5, 120, 255, 0.2) !important; }
+.tl-item:nth-child(5n+4) .tl-dot { border-color: #b052ff !important; box-shadow: 0 0 0 4px rgba(176, 82, 255, 0.2) !important; }
+.tl-item:nth-child(5n+5) .tl-dot { border-color: #ff4d8b !important; box-shadow: 0 0 0 4px rgba(255, 77, 139, 0.2) !important; }
+
+.event-card h3::after,
+.team-card h3::after {
+  background: linear-gradient(90deg, #ff6200, #6ee750, #0578ff, #b052ff, #ff4d8b) !important;
+}
+
+.event-card:hover h3,
+.team-card:hover h3 {
+  color: #ffffff !important;
+}
+
+.event-card.event-card-featured {
+  background: #0e0e0e !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+}
+
+.event-card.event-card-featured::before {
+  background: conic-gradient(from var(--angle, 0deg), #ff6200, #6ee750, #0578ff, #b052ff, #ff4d8b, #ff6200) !important;
+}
+
+/* =========================================================
+   Builder Center, Team, Join & Footer (Pure Black)
+   ========================================================= */
+.bc-badge {
+  color: #6ee750 !important;
+  border-color: rgba(110, 231, 80, 0.4) !important;
+  background: rgba(110, 231, 80, 0.08) !important;
+}
+
+.bc-badge .bc-dot {
+  background: #6ee750 !important;
+  box-shadow: 0 0 8px #6ee750 !important;
+}
+
+.bc-feat-icon {
+  background: #141414 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.bc-qr-frame,
+.wa-qr {
+  background: #141414 !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9) !important;
+  animation: none !important;
+}
+
+.bc-qr-frame::before,
+.wa-qr::before,
+.avatar-ring {
+  background: conic-gradient(#ff6200, #6ee750, #0578ff, #b052ff, #ff4d8b, #ff6200) !important;
+}
+
+.bc-step-card:nth-child(1) .bc-step-num { color: rgba(255, 98, 0, 0.28) !important; }
+.bc-step-card:nth-child(2) .bc-step-num { color: rgba(110, 231, 80, 0.26) !important; }
+.bc-step-card:nth-child(3) .bc-step-num { color: rgba(255, 77, 139, 0.28) !important; }
+
+.bc-step-tag,
+.team-role {
+  color: #a1a1aa !important;
+}
+
+.team-socials a:hover,
+.social-row a:hover {
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.join-points li::before {
+  color: #6ee750 !important;
+}
+
+.field .underline {
+  background: linear-gradient(90deg, #ff6200, #6ee750, #0578ff, #b052ff, #ff4d8b) !important;
+}
+
+.field input:focus ~ label,
+.field input:not(:placeholder-shown) ~ label,
+.field textarea:focus ~ label,
+.field textarea:not(:placeholder-shown) ~ label {
+  color: #ffffff !important;
+}
+
+/* Reviews */
+.review-card .stars {
+  color: #fbbf24 !important;
+}
+
+/* Footer Pure Black */
+.site-footer {
+  background: #000000 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.site-footer::before {
+  background: linear-gradient(90deg, transparent, #ff6200, #6ee750, #0578ff, #b052ff, #ff4d8b, transparent) !important;
+}
+
+.footer-socials a:hover,
+.footer-links a:hover,
+.dc-email:hover {
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dc-email:hover {
+  background: transparent !important;
+}
+
+.to-top,
+.game-launcher {
+  background: #0a0a0a !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  animation: none !important;
+}
+
+.to-top:hover,
+.game-launcher:hover {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+}
+
+.gl-card:hover {
+  border-color: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8) !important;
+}
+
+@media (max-width: 980px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0 !important;
+  }
+
+  .hero-inner {
+    grid-template-columns: 1fr !important;
+    order: 1;
+  }
+
+  .aws-mosaic-bleed {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    order: 2;
+    width: 100vw;
+    max-width: 100vw;
+    height: min(100vw, 440px);
+    margin-top: 32px;
+    margin-left: calc(50% - 50vw);
+  }
+}
+
+@media (max-width: 720px) {
+  .scroll-story {
+    height: 150vh !important;
+  }
+  .story-shape {
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aws-m-tile {
+    transition: none !important;
+  }
+}
