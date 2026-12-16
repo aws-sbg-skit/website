@@ -3,12 +3,12 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://aws-sbg-skit.vercel.app/</loc>
-    <lastmod>2026-08-13</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://aws-sbg-skit.vercel.app/assets/aws-sbg-logo.jpg</image:loc>
-      <image:title>AWS Student Builder Group SKIT Jaipur Official Logo</image:title>
+      <image:loc>https://aws-sbg-skit.vercel.app/assets/aws-sbg-logo.png</image:loc>
+      <image:title>AWS Student Builder Group SKIT Official Logo</image:title>
     </image:image>
   </url>
 </urlset>

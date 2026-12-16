@@ -3,7 +3,19 @@
   "rewrites": [
     {
       "source": "/favicon.ico",
-      "destination": "/favicons/favicon.ico"
+      "destination": "/favicons/favicon.ico?v=6"
+    },
+    {
+      "source": "/favicon.svg",
+      "destination": "/favicons/favicon.svg?v=6"
+    },
+    {
+      "source": "/apple-touch-icon.png",
+      "destination": "/favicons/apple-touch-icon.png?v=6"
+    },
+    {
+      "source": "/apple-touch-icon-precomposed.png",
+      "destination": "/favicons/apple-touch-icon.png?v=6"
     },
     {
       "source": "/admin",

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="AWS SBG SKIT">
+  <rect width="100" height="100" rx="18" fill="#000000"/>
+  <g transform="translate(10,10)">
+    <rect x="0" y="0" width="16.2" height="16.2" fill="#a6360d"/>
+    <rect x="16" y="0" width="16.2" height="16.2" fill="#6ee750"/>
+    <rect x="32" y="0" width="16.2" height="16.2" fill="#013357"/>
+    <rect x="48" y="0" width="16.2" height="16.2" fill="#b052ff"/>
+    <rect x="64" y="0" width="16" height="16.2" fill="#8f0a3e"/>
+
+    <rect x="0" y="16" width="16.2" height="16.2" fill="#ff6200"/>
+    <rect x="16" y="16" width="16.2" height="16.2" fill="#3b4400"/>
+    <rect x="32" y="16" width="16.2" height="16.2" fill="#0578ff"/>
+    <rect x="48" y="16" width="16.2" height="16.2" fill="#580e98"/>
+    <rect x="64" y="16" width="16" height="16.2" fill="#ff4d8b"/>
+
+    <rect x="0" y="32" width="16.2" height="16.2" fill="#a6360d"/>
+    <rect x="16" y="32" width="16.2" height="16.2" fill="#6ee750"/>
+    <rect x="32" y="32" width="16.2" height="16.2" fill="#013357"/>
+    <rect x="48" y="32" width="16.2" height="16.2" fill="#b052ff"/>
+    <rect x="64" y="32" width="16" height="16.2" fill="#8f0a3e"/>
+
+    <rect x="0" y="48" width="16.2" height="16.2" fill="#ff6200"/>
+    <rect x="16" y="48" width="16.2" height="16.2" fill="#3b4400"/>
+    <rect x="32" y="48" width="16.2" height="16.2" fill="#0578ff"/>
+    <rect x="48" y="48" width="16.2" height="16.2" fill="#580e98"/>
+    <rect x="64" y="48" width="16" height="16.2" fill="#ff4d8b"/>
+
+    <rect x="0" y="64" width="16.2" height="16" fill="#a6360d"/>
+    <rect x="16" y="64" width="16.2" height="16" fill="#6ee750"/>
+    <rect x="32" y="64" width="16.2" height="16" fill="#013357"/>
+    <rect x="48" y="64" width="16.2" height="16" fill="#b052ff"/>
+    <rect x="64" y="64" width="16" height="16" fill="#8f0a3e"/>
+  </g>
+</svg>
