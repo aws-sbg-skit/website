@@ -1265,37 +1265,64 @@
     }).join('');
   }
 
-  // Generate or get existing certificate for a registration
-  async function getOrGenerateCertificate(reg, ev) {
-    const attendeeName = (reg.fullName || reg.name || 'Participant').trim();
-    let cert = cachedCertificates.find(c => c.registrationId === reg.id || (c.eventId === reg.eventId && c.attendeeEmail?.toLowerCase() === reg.email?.toLowerCase()));
-    if (cert) return cert;
-
+  function getCurrentCertSettings(ev) {
     const role = certRoleSelect ? certRoleSelect.value : 'participant';
-    const customText = certCustomTextInput ? certCustomTextInput.value : '';
-    const issueDate = certIssueDateInput ? certIssueDateInput.value : (ev?.dateDisplay || '15th Nov, 2026');
-    const desc = certDescInput ? certDescInput.value : (ev?.description ? ev.description.slice(0, 80) : '');
+    const customText = certCustomTextInput ? certCustomTextInput.value.trim() : '';
+    const issueDate = certIssueDateInput && certIssueDateInput.value.trim()
+      ? certIssueDateInput.value.trim()
+      : (ev?.dateDisplay || ev?.date || '15 Nov, 2026');
+    const eventDescription = certDescInput
+      ? certDescInput.value.trim()
+      : (ev?.description ? ev.description.slice(0, 40) : '');
     const templateKey = getSelectedCertFormat();
+    return { role, customText, issueDate, eventDescription, templateKey };
+  }
+
+  function hasCertSettingsChanged(cert, settings) {
+    if (!cert) return true;
+    const norm = (v) => String(v || '').trim();
+    return (
+      norm(cert.eventDate || cert.issueDate) !== norm(settings.issueDate) ||
+      norm(cert.eventDescription ?? cert.description) !== norm(settings.eventDescription) ||
+      norm(cert.role || 'participant') !== norm(settings.role) ||
+      norm(cert.customText) !== norm(settings.customText) ||
+      norm(cert.templateKey || 'format1') !== norm(settings.templateKey)
+    );
+  }
+
+  // Generate or update existing certificate for a registration to match current form settings
+  async function getOrGenerateCertificate(reg, ev, skipReload = false) {
+    const attendeeName = (reg.fullName || reg.name || 'Participant').trim();
+    const settings = getCurrentCertSettings(ev);
+    let cert = cachedCertificates.find(c => c.registrationId === reg.id || (c.eventId === reg.eventId && c.attendeeEmail?.toLowerCase() === reg.email?.toLowerCase()));
+
+    if (cert && !hasCertSettingsChanged(cert, settings)) {
+      return cert;
+    }
 
     const certData = {
+      ...(cert || {}),
       eventId: ev ? ev.id : reg.eventId,
-      eventTitle: ev ? ev.title : 'AWS SBG SKIT Event',
-      eventDate: issueDate,
-      issueDate: issueDate,
-      eventDescription: desc,
+      eventTitle: ev ? ev.title : (cert?.eventTitle || 'AWS SBG SKIT Event'),
+      eventDate: settings.issueDate,
+      issueDate: settings.issueDate,
+      eventDescription: settings.eventDescription,
+      description: settings.eventDescription,
       registrationId: reg.id,
       attendeeName: attendeeName,
       attendeeEmail: reg.email,
-      attendeeBranch: reg.branch || '',
-      attendeeYear: reg.year || '',
-      role: role,
-      customText: customText,
-      templateKey: templateKey,
-      status: 'ready'
+      attendeeBranch: reg.branch || cert?.attendeeBranch || '',
+      attendeeYear: reg.year || cert?.attendeeYear || '',
+      role: settings.role,
+      customText: settings.customText,
+      templateKey: settings.templateKey,
+      status: cert ? (cert.status || 'ready') : 'ready'
     };
 
     cert = await service.saveCertificate(certData);
-    await loadCertificates();
+    if (!skipReload) {
+      await loadCertificates();
+    }
     return cert;
   }
 
@@ -1312,11 +1339,8 @@
     let cert = cachedCertificates.find(c => c.registrationId === reg.id || (c.eventId === reg.eventId && c.attendeeEmail?.toLowerCase() === reg.email?.toLowerCase()));
     const certId = cert ? cert.id : (window.AwsCertificateEngine && typeof AwsCertificateEngine.generateUniqueCertId === 'function' ? AwsCertificateEngine.generateUniqueCertId() : ('AWS-SBG-SKIT-2026-' + Math.random().toString(36).substring(2, 7).toUpperCase()));
 
-    const role = cert?.role || (certRoleSelect ? certRoleSelect.value : 'participant');
-    const customText = cert?.customText || (certCustomTextInput ? certCustomTextInput.value : '');
-    const issueDate = cert?.eventDate || (certIssueDateInput ? certIssueDateInput.value : (ev?.dateDisplay || '15th Nov, 2026'));
-    const desc = cert?.eventDescription || (certDescInput ? certDescInput.value : (ev?.description ? ev.description.slice(0, 80) : ''));
-    const templateKey = cert?.templateKey || getSelectedCertFormat();
+    // Always honor current editor inputs (Issue Date, Description, Role, Theme) so live edits preview immediately
+    const { role, customText, issueDate, eventDescription: desc, templateKey } = getCurrentCertSettings(ev);
 
     const result = await window.AwsCertificateEngine.renderCertificate({
       attendeeName: attendeeName,
@@ -1558,13 +1582,18 @@
       btnBulkGenerateCerts.innerHTML = '<span>Generating...</span>';
     }
 
+    const settings = getCurrentCertSettings(ev);
     let generatedCount = 0;
+    let updatedCount = 0;
     try {
       for (const reg of eventRegs) {
         let cert = cachedCertificates.find(c => c.registrationId === reg.id || (c.eventId === reg.eventId && c.attendeeEmail?.toLowerCase() === reg.email?.toLowerCase()));
         if (!cert) {
-          await getOrGenerateCertificate(reg, ev);
+          await getOrGenerateCertificate(reg, ev, true);
           generatedCount++;
+        } else if (hasCertSettingsChanged(cert, settings)) {
+          await getOrGenerateCertificate(reg, ev, true);
+          updatedCount++;
         }
       }
       await loadCertificates();
@@ -1578,7 +1607,13 @@
       } catch (syncErr) {}
 
       renderCertificatesTable();
-      showToast(`Generated ${generatedCount} certificates successfully! (Total ready: ${eventRegs.length})`);
+      if (generatedCount > 0 && updatedCount > 0) {
+        showToast(`Generated ${generatedCount} and updated ${updatedCount} certificates!`);
+      } else if (updatedCount > 0) {
+        showToast(`Updated ${updatedCount} certificates with latest date/template settings!`);
+      } else {
+        showToast(`Generated ${generatedCount} certificates successfully! (Total ready: ${eventRegs.length})`);
+      }
     } catch (err) {
       console.error(err);
       showToast('Error generating certificates.', 'error');
