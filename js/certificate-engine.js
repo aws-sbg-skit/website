@@ -34,10 +34,10 @@
     format2: {
       id: 'format2',
       name: 'Light Cloud (Purple Accent)',
-      bgUrl: 'assets/certificates/template2.png',
+      bgUrl: 'assets/certificates/template2.png?v=2',
       theme: 'light',
       bgColor: '#ffffff',
-      headerBox: { x: 74, y: 72, w: 484, h: 306, fill: '#ad5cff', centerX: 316, textColor: '#0d0719' },
+      headerBox: null,
       cardX: 584,
       cardY: 404,
       cardWidth: 487,
