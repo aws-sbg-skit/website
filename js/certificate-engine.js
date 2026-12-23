@@ -93,11 +93,32 @@
     return 'https://aws-sbg-skit.vercel.app';
   }
 
+  function formatMonthShort(monthStr) {
+    const clean = String(monthStr || '').trim();
+    if (!clean) return '';
+    return clean.slice(0, 3).charAt(0).toUpperCase() + clean.slice(1, 3).toLowerCase();
+  }
+
   function formatCertDate(dateInput) {
     if (!dateInput) return '15 Nov, 2026';
     const str = String(dateInput).trim();
     // Remove ordinal suffixes (15th -> 15, 22nd -> 22, 1st -> 1, 3rd -> 3)
     const cleaned = str.replace(/(\d+)(st|nd|rd|th)/gi, '$1');
+
+    // Preserve same-month day ranges (e.g. "21-22 December, 2026", "21–22 Dec, 2026", "21 to 22 Dec, 2026")
+    const sameMonthRange = cleaned.match(/^(\d{1,2})\s*([-–—]|to|&)\s*(\d{1,2})\s+([A-Za-z]+)[,\s]+(\d{4})$/i);
+    if (sameMonthRange) {
+      const [, d1, sep, d2, mon, year] = sameMonthRange;
+      const formattedSep = /^(to|&)$/i.test(sep) ? ` ${sep} ` : sep;
+      return `${d1}${formattedSep}${d2} ${formatMonthShort(mon)}, ${year}`;
+    }
+
+    // Preserve cross-month / custom date ranges without letting Date.parse() truncate to one day
+    const isIsoSingle = /^\d{4}-\d{1,2}-\d{1,2}$/.test(cleaned);
+    if (!isIsoSingle && /\b\d{1,2}\s*(?:[-–—]|to|&)\s*\d{1,2}\b|\b[A-Za-z]+\s*[-–—]\s*\d{1,2}\b/i.test(cleaned)) {
+      return cleaned;
+    }
+
     const parsed = new Date(cleaned);
     if (!isNaN(parsed.getTime())) {
       const day = parsed.getDate();
@@ -107,12 +128,11 @@
       return `${day} ${month}, ${year}`;
     }
     // Fallback regex matching (e.g. 15 Nov, 2026)
-    const match = str.match(/(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)[,\s]+(\d{4})/i);
+    const match = cleaned.match(/(\d{1,2})\s+([A-Za-z]+)[,\s]+(\d{4})/i);
     if (match) {
-      const shortMon = match[2].slice(0, 3);
-      return `${match[1]} ${shortMon.charAt(0).toUpperCase() + shortMon.slice(1).toLowerCase()}, ${match[3]}`;
+      return `${match[1]} ${formatMonthShort(match[2])}, ${match[3]}`;
     }
-    return str;
+    return cleaned;
   }
 
   function buildRoleParagraph(role, eventTitle, description, dateStr, customText) {
