@@ -31,7 +31,7 @@
     let currentIndex = 0;
     let isTransitioning = false;
     let timerId = null;
-    const INTERVAL_MS = 4000;
+    const INTERVAL_MS = 5000;
 
     // Build pagination dots
     const dots = [];

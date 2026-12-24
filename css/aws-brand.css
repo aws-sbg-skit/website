@@ -171,10 +171,9 @@ nav ul a::after {
 .wa-card,
 .contact-form,
 .site-footer,
-.gl-card,
 .game-modal-inner {
   background: #0a0a0a !important;
-  border-color: rgba(255, 255, 255, 0.11) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 .event-card:hover,
@@ -586,6 +585,18 @@ nav ul a::after {
   animation: none !important;
 }
 
+.game-launcher {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+}
+
+.game-launcher svg {
+  display: block;
+}
+
 .to-top:hover,
 .game-launcher:hover {
   background: #ffffff !important;
@@ -593,9 +604,56 @@ nav ul a::after {
   border-color: #ffffff !important;
 }
 
+/* Arcade Modal, Stage & Game Card Backgrounds */
+.game-header {
+  background: #0e0e12 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.game-stage,
+#gameDom {
+  background-color: #050507 !important;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(5, 120, 255, 0.11), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(255, 98, 0, 0.09), transparent 55%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px !important;
+}
+
+.game-overlay {
+  background: rgba(5, 5, 8, 0.88) !important;
+  backdrop-filter: blur(8px);
+}
+
+.gl-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #17171d 0%, #0d0d12 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.gl-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #ff6200, #6ee750, #0578ff, #b052ff);
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+
 .gl-card:hover {
+  background: linear-gradient(155deg, #21212a 0%, #121218 100%) !important;
   border-color: #ffffff !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78) !important;
+}
+
+.gl-card:hover::before {
+  opacity: 1;
 }
 
 @media (max-width: 980px) {
@@ -745,4 +803,63 @@ nav ul a::after {
 #spotlightContainer.hof-swapping .hof-banner-thumb img,
 #spotlightContainer.hof-swapping .hof-mini-img-wrap img {
   opacity: 0.15;
+}
+
+/* Side < and > Arrow Buttons for Builders Spotlight */
+.hof-side-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 25;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.hof-prev-arrow {
+  left: -56px;
+}
+
+.hof-next-arrow {
+  right: -56px;
+}
+
+.hof-side-arrow:hover {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  transform: translateY(-50%) scale(1.08);
+}
+
+@media (max-width: 1380px) {
+  .hof-prev-arrow {
+    left: 10px;
+  }
+  .hof-next-arrow {
+    right: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hof-side-arrow {
+    width: 38px;
+    height: 38px;
+  }
+  .hof-prev-arrow {
+    left: 6px;
+  }
+  .hof-next-arrow {
+    right: 6px;
+  }
 }

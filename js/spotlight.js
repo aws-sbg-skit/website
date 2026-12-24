@@ -188,7 +188,7 @@
   }
 
   function initHallOfFameRotation(container, refreshLikes) {
-    const ROTATION_INTERVAL_MS = 4.5 * 60 * 1000; // 4.5 minutes
+    const ROTATION_INTERVAL_MS = 5000; // 5 seconds
 
     const BASE_ITEMS = [
       {
@@ -287,7 +287,7 @@
     }
 
     const slotEls = [
-      container.querySelector('.hof-card-hero'),
+      container.querySelector('.hof-featured'),
       container.querySelector('.hof-bottom-banner'),
       container.querySelector('.hof-card-medium'),
       container.querySelector('.hof-card-bottom-group'),
@@ -307,11 +307,22 @@
       return copy;
     }
 
-    // Track unseen photos so every photo in hofPool is guaranteed to appear regularly
-    let currentImages = slotEls.map(el => el.querySelector('img')?.getAttribute('src') || '');
+    // Track current batch & history so '<' steps back and '>' loads unseen photos in random order
+    let currentBatch = slotEls.map((el) => {
+      const img = el.querySelector('img');
+      const src = img?.getAttribute('src') || '';
+      return hofPool.find(item => item.image === src) || {
+        id: el.querySelector('.img-like-btn')?.dataset.likeId || '',
+        image: src,
+        title: img?.dataset.title || img?.alt || '',
+        desc: img?.dataset.desc || '',
+        badge: img?.dataset.badge || ''
+      };
+    });
+    const batchHistory = [];
 
     function pickNextBatch(count) {
-      const currentSet = new Set(currentImages);
+      const currentSet = new Set(currentBatch.map(item => item.image));
       const unseen = shuffle(hofPool.filter(item => !currentSet.has(item.image)));
       const seen = shuffle(hofPool.filter(item => currentSet.has(item.image)));
       const selected = [...unseen, ...seen].slice(0, count);
@@ -343,25 +354,83 @@
       }
     }
 
-    function rotateHallOfFame() {
-      const lb = document.getElementById('hofLightbox');
-      if (document.hidden || (lb && lb.classList.contains('open'))) return;
+    let isSwapping = false;
+    let rotationTimer = null;
 
-      const batch = pickNextBatch(slotEls.length);
+    function swapToBatch(batch) {
+      isSwapping = true;
       container.classList.add('hof-swapping');
-
       window.setTimeout(() => {
         slotEls.forEach((slotEl, idx) => {
           if (batch[idx]) applyItemToSlot(slotEl, batch[idx]);
         });
-        currentImages = batch.map(item => item.image);
+        currentBatch = batch;
         if (typeof refreshLikes === 'function') refreshLikes();
         container.classList.remove('hof-swapping');
+        isSwapping = false;
       }, 280);
     }
 
-    window.setInterval(rotateHallOfFame, ROTATION_INTERVAL_MS);
-    window.AwsHallOfFame = { rotateNow: rotateHallOfFame };
+    let isSpotlightHovered = false;
+
+    function rotateHallOfFame(force = false) {
+      const lb = document.getElementById('hofLightbox');
+      if (isSwapping) return;
+      if (!force && (isSpotlightHovered || document.hidden || (lb && lb.classList.contains('open')))) return;
+
+      batchHistory.push(currentBatch);
+      if (batchHistory.length > 20) batchHistory.shift();
+      swapToBatch(pickNextBatch(slotEls.length));
+    }
+
+    function prevHallOfFame() {
+      if (isSwapping) return;
+      const prevBatch = batchHistory.length > 0
+        ? batchHistory.pop()
+        : pickNextBatch(slotEls.length);
+      swapToBatch(prevBatch);
+    }
+
+    function restartRotationTimer() {
+      if (rotationTimer !== null) window.clearInterval(rotationTimer);
+      rotationTimer = window.setInterval(() => rotateHallOfFame(false), ROTATION_INTERVAL_MS);
+    }
+
+    const prevBtn = document.getElementById('hofPrevBtn');
+    const nextBtn = document.getElementById('hofNextBtn');
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        prevHallOfFame();
+        container.addEventListener('mouseenter', () => { isSpotlightHovered = true; });
+    container.addEventListener('mouseleave', () => { isSpotlightHovered = false; });
+    container.addEventListener('focusin', () => { isSpotlightHovered = true; });
+    container.addEventListener('focusout', () => { isSpotlightHovered = false; });
+
+    restartRotationTimer();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        rotateHallOfFame(true);
+        container.addEventListener('mouseenter', () => { isSpotlightHovered = true; });
+    container.addEventListener('mouseleave', () => { isSpotlightHovered = false; });
+    container.addEventListener('focusin', () => { isSpotlightHovered = true; });
+    container.addEventListener('focusout', () => { isSpotlightHovered = false; });
+
+    restartRotationTimer();
+      });
+    }
+
+    container.addEventListener('mouseenter', () => { isSpotlightHovered = true; });
+    container.addEventListener('mouseleave', () => { isSpotlightHovered = false; });
+    container.addEventListener('focusin', () => { isSpotlightHovered = true; });
+    container.addEventListener('focusout', () => { isSpotlightHovered = false; });
+
+    restartRotationTimer();
+    window.AwsHallOfFame = {
+      rotateNow: () => rotateHallOfFame(true),
+      prevNow: prevHallOfFame
+    };
   }
 
   function initPhotoLikes(registerRefresher) {
