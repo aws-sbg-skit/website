@@ -176,9 +176,195 @@
         }
       });
     });
+
+    let syncLikeButtons = null;
+
+    function refreshPhotoLikes() {
+      if (typeof syncLikeButtons === 'function') syncLikeButtons();
+    }
+
+    initPhotoLikes((fn) => { syncLikeButtons = fn; });
+    initHallOfFameRotation(container, refreshPhotoLikes);
   }
 
-  function initPhotoLikes() {
+  function initHallOfFameRotation(container, refreshLikes) {
+    const ROTATION_INTERVAL_MS = 4.5 * 60 * 1000; // 4.5 minutes
+
+    const BASE_ITEMS = [
+      {
+        id: 'winner-1',
+        image: 'assets/spotlight/winner-1.jpg',
+        title: 'Orientation Session Quiz Winner',
+        desc: 'Quiz Champions • Tech Merch & Certificates',
+        badge: '1st PLACE'
+      },
+      {
+        id: 'cloud-quest',
+        image: 'assets/spotlight/1.jpeg',
+        title: 'Cloud Quest',
+        desc: '120+ Active Builders',
+        badge: 'Cloud Quest'
+      },
+      {
+        id: 'winner-2',
+        image: 'assets/spotlight/winner-2.jpg',
+        title: 'Giveaway 1 Winner',
+        desc: 'Exclusive Tech Hardware Giveaway',
+        badge: 'WINNER'
+      },
+      {
+        id: 'winner-6',
+        image: 'assets/spotlight/winner-6.jpg',
+        title: 'Winners',
+        desc: 'Event Prizes Distribution',
+        badge: 'WINNERS'
+      },
+      {
+        id: 'winner-4',
+        image: 'assets/spotlight/winner-4.jpg',
+        title: 'Giveaway Winner',
+        desc: 'Gaming Mouse Winner',
+        badge: 'GIVEAWAY'
+      },
+      {
+        id: 'winner-5',
+        image: 'assets/spotlight/winner-5.jpg',
+        title: 'Quiz Winner',
+        desc: 'AWS Belt Bag Winner',
+        badge: 'QUIZ'
+      },
+      {
+        id: 'winner-3',
+        image: 'assets/spotlight/winner-3.jpg',
+        title: 'Giveaway 2 Winner',
+        desc: 'Wireless Earbuds giveaway prize.',
+        badge: 'CHAMPION'
+      },
+      {
+        id: 'cloud-quest-winner-1',
+        image: 'assets/spotlight/cloud-quest-winner-1.jpg',
+        title: 'AWS Cloud Quest Winner',
+        desc: 'AWS Cloud Quest Challenge Merchandise Kit',
+        badge: 'CLOUD QUEST'
+      },
+      {
+        id: 'cloud-quest-winner-2',
+        image: 'assets/spotlight/cloud-quest-winner-2.jpg',
+        title: 'AWS Cloud Quest Winner',
+        desc: 'AWS Cloud Quest Community Swag Kit',
+        badge: 'CLOUD QUEST'
+      },
+      {
+        id: 'aws-101-quiz-winner',
+        image: 'assets/spotlight/aws-101-quiz-winner.jpg',
+        title: 'AWS 101 Quiz Winner',
+        desc: 'AWS 101 Hands-On Workshop Quiz Winner',
+        badge: 'QUIZ WINNER'
+      }
+    ];
+
+    let hofPool = [...BASE_ITEMS];
+
+    // Also include any dynamically added champions from Firestore / EventsService
+    if (window.AwsEventsService && typeof window.AwsEventsService.getChampions === 'function') {
+      window.AwsEventsService.getChampions().then((champions) => {
+        if (!Array.isArray(champions)) return;
+        const existingImages = new Set(hofPool.map(i => i.image));
+        champions.forEach((ch) => {
+          const imgUrl = (ch.imageUrl || '').trim();
+          if (imgUrl && !existingImages.has(imgUrl)) {
+            existingImages.add(imgUrl);
+            hofPool.push({
+              id: ch.id || ('champ-' + existingImages.size),
+              image: imgUrl,
+              title: ch.title || 'Hall of Fame Champion',
+              desc: ch.subtitle || ch.desc || '',
+              badge: (ch.badge || 'CHAMPION').replace(/^[^\w]+/, '').trim() || 'CHAMPION'
+            });
+          }
+        });
+      }).catch(() => {});
+    }
+
+    const slotEls = [
+      container.querySelector('.hof-card-hero'),
+      container.querySelector('.hof-bottom-banner'),
+      container.querySelector('.hof-card-medium'),
+      container.querySelector('.hof-card-bottom-group'),
+      container.querySelector('.hof-mini-stack .hof-mini-card:nth-child(1)'),
+      container.querySelector('.hof-mini-stack .hof-mini-card:nth-child(2)'),
+      container.querySelector('.hof-card-giveaway2')
+    ].filter(Boolean);
+
+    if (slotEls.length === 0) return;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Track unseen photos so every photo in hofPool is guaranteed to appear regularly
+    let currentImages = slotEls.map(el => el.querySelector('img')?.getAttribute('src') || '');
+
+    function pickNextBatch(count) {
+      const currentSet = new Set(currentImages);
+      const unseen = shuffle(hofPool.filter(item => !currentSet.has(item.image)));
+      const seen = shuffle(hofPool.filter(item => currentSet.has(item.image)));
+      const selected = [...unseen, ...seen].slice(0, count);
+      return shuffle(selected);
+    }
+
+    function applyItemToSlot(slotEl, item) {
+      const img = slotEl.querySelector('img');
+      if (img) {
+        img.src = item.image;
+        img.alt = item.title;
+        img.dataset.title = item.title;
+        img.dataset.desc = item.desc;
+        img.dataset.badge = item.badge;
+      }
+
+      const titleEl = slotEl.querySelector('.hof-card-title');
+      if (titleEl) titleEl.textContent = item.title;
+
+      const descEl = slotEl.querySelector('.hof-card-desc');
+      if (descEl) descEl.textContent = item.desc;
+
+      const pillEl = slotEl.querySelector('.hof-trophy-pill');
+      if (pillEl && item.badge) pillEl.textContent = item.badge;
+
+      const likeBtn = slotEl.querySelector('.img-like-btn');
+      if (likeBtn) {
+        likeBtn.dataset.likeId = item.id;
+      }
+    }
+
+    function rotateHallOfFame() {
+      const lb = document.getElementById('hofLightbox');
+      if (document.hidden || (lb && lb.classList.contains('open'))) return;
+
+      const batch = pickNextBatch(slotEls.length);
+      container.classList.add('hof-swapping');
+
+      window.setTimeout(() => {
+        slotEls.forEach((slotEl, idx) => {
+          if (batch[idx]) applyItemToSlot(slotEl, batch[idx]);
+        });
+        currentImages = batch.map(item => item.image);
+        if (typeof refreshLikes === 'function') refreshLikes();
+        container.classList.remove('hof-swapping');
+      }, 280);
+    }
+
+    window.setInterval(rotateHallOfFame, ROTATION_INTERVAL_MS);
+    window.AwsHallOfFame = { rotateNow: rotateHallOfFame };
+  }
+
+  function initPhotoLikes(registerRefresher) {
     const STORAGE_KEY = 'aws_sbg_photo_likes';
     const defaultLikes = {
       'winner-1': 42,
@@ -240,6 +426,20 @@
     }
 
     const buttons = document.querySelectorAll('.img-like-btn');
+    function syncAllButtons() {
+      document.querySelectorAll('.img-like-btn').forEach(b => {
+        const id = b.dataset.likeId;
+        if (!id) return;
+        if (typeof store.counts[id] !== 'number') {
+          store.counts[id] = defaultLikes[id] || 25;
+        }
+        updateButtonUI(b, id);
+      });
+    }
+    if (typeof registerRefresher === 'function') {
+      registerRefresher(syncAllButtons);
+    }
+
     buttons.forEach(btn => {
       const id = btn.dataset.likeId;
       if (!id) return;
@@ -301,8 +501,11 @@
   }
 
   function start() {
-    initHallOfFame();
-    initPhotoLikes();
+    if (document.getElementById('spotlightContainer')) {
+      initHallOfFame();
+    } else {
+      initPhotoLikes();
+    }
   }
 
   if (document.readyState === 'loading') {

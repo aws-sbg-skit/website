@@ -182,7 +182,7 @@
   </noscript>
   <link rel="stylesheet" href="css/style.min.css">
   <link rel="stylesheet" href="css/events-modal.css">
-  <link rel="stylesheet" href="css/aws-brand.css">
+  <link rel="stylesheet" href="css/aws-brand.css?v=2">
 </head>
 
 <body>
@@ -1256,32 +1256,32 @@
               </div>
             </div>
 
-            <!-- Bottom Row: The 3 Stat Blocks (5+ events, 3+ quizes, 7+ giveaways) + View All Champions -->
+            <!-- Bottom Row: The 3 Stat Blocks (7 events, 5+ quizes, 15+ giveaways) + View All Champions -->
             <div class="hof-bottom-stats-section">
               <div class="hof-stats-row">
-                <!-- Block 1: 5+ events -->
+                <!-- Block 1: 7 events -->
                 <div class="hof-stat-card card-events spotlight">
                   <span class="hof-stat-icon">🏆</span>
                   <div class="hof-stat-content">
-                    <span class="hof-stat-num gold">5+</span>
+                    <span class="hof-stat-num gold">7</span>
                     <span class="hof-stat-lbl">Events</span>
                   </div>
                 </div>
 
-                <!-- Block 2: 3+ quizes -->
+                <!-- Block 2: 5+ quizes -->
                 <div class="hof-stat-card card-quizes spotlight">
                   <span class="hof-stat-icon">🔥</span>
                   <div class="hof-stat-content">
-                    <span class="hof-stat-num cyan">3+</span>
+                    <span class="hof-stat-num cyan">5+</span>
                     <span class="hof-stat-lbl">Quizes</span>
                   </div>
                 </div>
 
-                <!-- Block 3: 7+ giveaways -->
+                <!-- Block 3: 15+ giveaways -->
                 <div class="hof-stat-card card-giveaways spotlight">
                   <span class="hof-stat-icon">🎁</span>
                   <div class="hof-stat-content">
-                    <span class="hof-stat-num amber">7+</span>
+                    <span class="hof-stat-num amber">15+</span>
                     <span class="hof-stat-lbl">Giveaways</span>
                   </div>
                   <div class="hof-stat-subbadge">
@@ -1317,30 +1317,51 @@
         <h2 class="split-reveal">Reviews from our Members</h2>
         <p>Real feedback from student builders across our Community.</p>
       </div>
-      <div class="reviews-grid reveal-stagger">
-        <div class="stat-card spotlight review-card">
-          <div class="stars">★★★★★</div>
-          <p>"The event was truly a new experience and it had a wonderful concepts, and the event taught a lot of things
-            about AWS."</p>
-          <div class="reviewer">- Chakrapani Vyas</div>
+      <div class="reviews-carousel-wrap reveal" id="reviewsCarousel">
+        <div class="reviews-carousel">
+          <div class="reviews-track" id="reviewsTrack">
+            <div class="stat-card spotlight review-card">
+              <div class="stars">★★★★★</div>
+              <p>"The event was truly a new experience and it had a wonderful concepts, and the event taught a lot of things
+                about AWS."</p>
+              <div class="reviewer">- Chakrapani Vyas</div>
+            </div>
+            <div class="stat-card spotlight review-card">
+              <div class="stars">★★★★★</div>
+              <p>"Navigating the hands-on challenges felt like an immersive puzzle rather than boring study sessions. It
+                really built my confidence."</p>
+              <div class="reviewer">- Lakshya Sharma</div>
+            </div>
+            <div class="stat-card spotlight review-card">
+              <div class="stars">★★★★★</div>
+              <p>"It was engaging and a fun way to explore AWS cloud concepts. Securing 3rd place made it even more
+                exciting!"</p>
+              <div class="reviewer">- Anshika Rajpurohit</div>
+            </div>
+            <div class="stat-card spotlight review-card">
+              <div class="stars">★★★★★</div>
+              <p>"It was really a great experience and I enjoyed it very much! I gained great knowledge from the events —AWS
+                opens up so many opportunities."</p>
+              <div class="reviewer">- Litika Garg</div>
+            </div>
+            <div class="stat-card spotlight review-card">
+              <div class="stars">★★★★★</div>
+              <p>"The KIRO Bootcamp was a great learning experience for me. As a beginner, I got an opportunity to explore
+                AI-assisted development and understand how to build a project using spec-driven development."</p>
+              <div class="reviewer">- Manisha Rawat</div>
+            </div>
+            <div class="stat-card spotlight review-card">
+              <div class="stars">★★★★★</div>
+              <p>"The workshop was a great learning experience. It introduced me to AWS Kiro and helped me understand how
+                AI-assisted development can make the software development process more efficient."</p>
+              <div class="reviewer">- Ananya Sharma</div>
+            </div>
+          </div>
         </div>
-        <div class="stat-card spotlight review-card">
-          <div class="stars">★★★★★</div>
-          <p>"Navigating the hands-on challenges felt like an immersive puzzle rather than boring study sessions. It
-            really built my confidence."</p>
-          <div class="reviewer">- Lakshya Sharma</div>
-        </div>
-        <div class="stat-card spotlight review-card">
-          <div class="stars">★★★★★</div>
-          <p>"It was engaging and a fun way to explore AWS cloud concepts. Securing 3rd place made it even more
-            exciting!"</p>
-          <div class="reviewer">- Anshika Rajpurohit</div>
-        </div>
-        <div class="stat-card spotlight review-card">
-          <div class="stars">★★★★★</div>
-          <p>"It was really a great experience and I enjoyed it very much! I gained great knowledge from the events —AWS
-            opens up so many opportunities."</p>
-          <div class="reviewer">- Litika Garg</div>
+        <div class="reviews-carousel-controls" aria-label="Testimonials navigation">
+          <button type="button" class="reviews-nav-btn" id="reviewsPrev" aria-label="Previous review">‹</button>
+          <div class="reviews-dots" id="reviewsDots"></div>
+          <button type="button" class="reviews-nav-btn" id="reviewsNext" aria-label="Next review">›</button>
         </div>
       </div>
 
@@ -1543,8 +1564,9 @@
 
   <script src="js/script.min.js" defer></script>
   <script src="js/aws-glyphs.js" defer></script>
-  <script src="js/games.min.js" defer></script>
-  <script src="js/spotlight.js" defer></script>
+  <script src="js/reviews-carousel.js" defer></script>
+  <script src="js/games.min.js?v=2" defer></script>
+  <script src="js/spotlight.js?v=2" defer></script>
   <!-- Firebase Compat Scripts (Optional Cloud Sync) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js" defer></script>

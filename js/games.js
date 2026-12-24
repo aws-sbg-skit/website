@@ -105,7 +105,7 @@
   // --- Game 1: Latency Dodger ---
   class LatencyDodger extends BaseGame {
     constructor() {
-      super('ld', 'Latency Dodger', 'canvas');
+      super('ld_dots', 'Latency Dodger', 'canvas');
       this.keys = {};
       
       this.onKeyDown = (e) => { this.keys[e.key] = true; };
@@ -130,10 +130,10 @@
       const desc = document.getElementById('overlayDesc');
       if (gameOver) {
         title.textContent = 'Game Over';
-        desc.innerHTML = `You scored <strong style="color:#ffc94d">${Math.floor(this.score)}</strong>.<br>Best so far: ${this.best}.`;
+        desc.innerHTML = `Green dots collected: <strong style="color:#ffc94d">${Math.floor(this.score)}</strong>.<br>Best so far: ${this.best}.`;
       } else {
         title.textContent = 'Latency Dodger';
-        desc.innerHTML = 'Dodge the red latency spikes.<br>Grab green cache hits for points.<br>Arrow keys / A D to move, or drag with your mouse.';
+        desc.innerHTML = 'Dodge the red latency spikes.<br>Collect green dots to score (+1 each).<br>Arrow keys / A D to move, or drag with your mouse.';
       }
     }
 
@@ -185,10 +185,9 @@
       for(let i = this.orbs.length - 1; i >= 0; i--){
         const o = this.orbs[i];
         const dx = this.player.x - o.x, dy = this.player.y - o.y;
-        if(Math.sqrt(dx*dx + dy*dy) < this.player.r + o.r){ this.orbs.splice(i, 1); this.score += 15; }
+        if(Math.sqrt(dx*dx + dy*dy) < this.player.r + o.r){ this.orbs.splice(i, 1); this.score += 1; }
       }
 
-      this.score += dt * 0.012;
       if(gameScoreLabel) gameScoreLabel.textContent = 'Score: ' + Math.floor(this.score);
     }
 
