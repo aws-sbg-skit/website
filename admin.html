@@ -405,6 +405,7 @@
               <label for="certRoleSelect">Recipient Participation Role *</label>
               <select id="certRoleSelect" class="filter-select" style="width: 100%;">
                 <option value="participant">Participant (for attending the...)</option>
+                <option value="membership">Member (May–Dec 2026 Membership)</option>
                 <option value="volunteer">Volunteer (for serving as a Volunteer for...)</option>
                 <option value="coordinator">Coordinator (for successfully coordinating...)</option>
                 <option value="speaker">Speaker / Mentor (for delivering an expert session on...)</option>
@@ -438,7 +439,7 @@
               🎨 Choose Certificate Design Template:
             </label>
 
-            <div class="cert-format-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            <div class="cert-format-cards" id="certFormatCardsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
               <!-- Format 1 Card -->
               <label class="cert-format-card active" id="formatCard1">
                 <input type="radio" name="certFormatChoice" value="format1" checked style="display: none;">
@@ -466,6 +467,44 @@
                     <span class="format-check">Select</span>
                   </div>
                   <p>Clean white grid theme, AWS Purple accent (AWS SBG SKIT &times; AWS Academy Club), pixel trophy, AWS logo, and official Tracy Wang signature.</p>
+                </div>
+              </label>
+
+              <!-- Format 3 Card -->
+              <label class="cert-format-card" id="formatCard3">
+                <input type="radio" name="certFormatChoice" value="format3" style="display: none;">
+                <div class="cert-format-preview">
+                  <img src="assets/certificates/template3.png?v=6" alt="Format 3: Brand Refresh Membership" style="width: 100%; height: auto; border-radius: 6px; display: block;">
+                </div>
+                <div class="cert-format-meta">
+                  <div class="format-header">
+                    <strong>Format 3: Membership (Brand Refresh)</strong>
+                    <span class="format-check">Select</span>
+                  </div>
+                  <p>Pure black AWS Brand Refresh mosaic template for May–Dec 2026 active community membership.</p>
+                </div>
+              </label>
+
+              <!-- Upload Custom Template Card -->
+              <label class="cert-format-card cert-upload-card" id="uploadCustomTemplateCard" title="Upload your own certificate template image (PNG, JPG, WebP)">
+                <input type="file" id="uploadCustomTemplateInput" accept="image/png, image/jpeg, image/webp" style="display: none;">
+                <div class="cert-upload-dropzone" id="certUploadDropzone">
+                  <div class="cert-upload-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </div>
+                  <strong id="certUploadTitle">Upload Your Template</strong>
+                  <span id="certUploadSubtitle">Drop PNG / JPG / WebP or click to browse</span>
+                </div>
+                <div class="cert-format-meta">
+                  <div class="format-header">
+                    <strong>+ Custom Template</strong>
+                    <span class="format-check">Auto-Process</span>
+                  </div>
+                  <p>Auto-detects light/dark theme, layout geometry, brand accent color &amp; QR contrast automatically.</p>
                 </div>
               </label>
             </div>
@@ -1165,12 +1204,12 @@ AWS Student Builder Group, SKIT Jaipur</textarea>
   <script src="js/jspdf.umd.min.js"></script>
   <script src="js/jszip.min.js"></script>
   <script src="js/xlsx.full.min.js"></script>
-  <script src="js/certificate-engine.js?v=3"></script>
+  <script src="js/certificate-engine.js?v=10"></script>
 
   <!-- Validation, Service & Controller -->
   <script src="js/validation.js"></script>
-  <script src="js/events-service.js"></script>
-  <script src="js/admin.js?v=2"></script>
+  <script src="js/events-service.js?v=2"></script>
+  <script src="js/admin.js?v=4"></script>
 </body>
 
 </html>

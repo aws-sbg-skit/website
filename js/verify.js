@@ -152,6 +152,19 @@
 
     // Render Certificate on Canvas
     try {
+      const tplKey = cert.templateKey || 'format1';
+      let customTemplateData = null;
+      if (tplKey !== 'format1' && tplKey !== 'format2' && tplKey !== 'format3' && service && typeof service.getCustomTemplateById === 'function') {
+        try {
+          customTemplateData = await service.getCustomTemplateById(tplKey);
+          if (customTemplateData && typeof engine.setCustomTemplate === 'function') {
+            engine.setCustomTemplate(tplKey, customTemplateData);
+          }
+        } catch (tplErr) {
+          console.warn('Could not load custom certificate template:', tplErr);
+        }
+      }
+
       const renderResult = await engine.renderCertificate({
         attendeeName: cert.attendeeName,
         eventTitle: cert.eventTitle,
@@ -159,7 +172,8 @@
         eventDate: cert.eventDate || cert.issueDate,
         role: cert.role,
         customText: cert.customText,
-        templateKey: cert.templateKey || 'format1',
+        templateKey: tplKey,
+        customTemplateData: customTemplateData,
         certificateId: cert.id,
         verifyBaseUrl: liveBaseUrl
       });

@@ -12,6 +12,7 @@
   const STORAGE_KEY_CHAMPIONS = 'aws_sbg_champions_v1';
   const STORAGE_KEY_CERTIFICATES = 'aws_sbg_certificates_v1';
   const STORAGE_KEY_CERT_CONFIG = 'aws_sbg_cert_config_v1';
+  const STORAGE_KEY_CERT_TEMPLATES = 'aws_sbg_cert_templates_v1';
   const SESSION_AUTH_TOKEN = 'aws_sbg_admin_session';
 
   // Seed default champions mirroring champions.html
@@ -821,7 +822,13 @@
             const list = [];
             snapshot.forEach(doc => {
               const data = doc.data() || {};
-              if (doc.id !== 'sbg_admin_auth' && !doc.id.startsWith('sbg_cert_') && data.recordType !== 'certificate') {
+              if (
+                doc.id !== 'sbg_admin_auth' &&
+                !doc.id.startsWith('sbg_cert_') &&
+                !doc.id.startsWith('sbg_tpl_') &&
+                data.recordType !== 'certificate' &&
+                data.recordType !== 'cert_template'
+              ) {
                 list.push({ id: doc.id, ...data });
               }
             });
@@ -1258,18 +1265,19 @@
       return 'sbg_cert_' + cleanId;
     }
 
-    async _syncCertToFirestore(certRecord) {
-      if (!certRecord || !certRecord.id) return false;
-      const docId = this._certDocId(certRecord.id);
-      const payload = { ...certRecord, recordType: 'certificate' };
+    _templateDocId(tplId) {
+      const cleanId = String(tplId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      return 'sbg_tpl_' + cleanId;
+    }
 
+    async _writeFirestoreRegDoc(docId, payload) {
       // 1. Primary: Store in Firestore `registrations` collection (open read/write rules)
       if (this.isFirebaseReady && this.firestore) {
         try {
           await this.firestore.collection('registrations').doc(docId).set(payload, { merge: true });
           return true;
         } catch (err) {
-          console.warn('Firestore registrations cert write error:', err);
+          console.warn('Firestore registrations write error:', err);
         }
       }
 
@@ -1297,10 +1305,147 @@
           if (resp.ok) return true;
         }
       } catch (restErr) {
-        console.warn('Firestore REST cert write fallback failed:', restErr);
+        console.warn('Firestore REST write fallback failed:', restErr);
       }
 
       return false;
+    }
+
+    async _syncCertToFirestore(certRecord) {
+      if (!certRecord || !certRecord.id) return false;
+      return this._writeFirestoreRegDoc(this._certDocId(certRecord.id), {
+        ...certRecord,
+        recordType: 'certificate'
+      });
+    }
+
+    async getCustomTemplates() {
+      let localList = [];
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_CERT_TEMPLATES);
+        localList = stored ? JSON.parse(stored) : [];
+      } catch (e) {
+        localList = [];
+      }
+
+      const tplMap = {};
+      localList.forEach(t => {
+        if (t && t.id) tplMap[t.id] = t;
+      });
+
+      if (this.isFirebaseReady && this.firestore) {
+        try {
+          const snapshot = await this.firestore.collection('registrations').where('recordType', '==', 'cert_template').get();
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            if (data && data.id) tplMap[data.id] = data;
+          });
+        } catch (err) {
+          console.warn('Failed to fetch custom templates from Firestore, using local store:', err);
+        }
+      }
+
+      const merged = Object.values(tplMap).sort((a, b) => {
+        const tA = new Date(a.createdAt || 0).getTime() || 0;
+        const tB = new Date(b.createdAt || 0).getTime() || 0;
+        return tB - tA;
+      });
+
+      try {
+        localStorage.setItem(STORAGE_KEY_CERT_TEMPLATES, JSON.stringify(merged));
+      } catch (e) {}
+
+      return merged;
+    }
+
+    async getCustomTemplateById(tplId) {
+      if (!tplId) return null;
+      const docId = this._templateDocId(tplId);
+
+      // 1. Check LocalStorage first for instant hit
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_CERT_TEMPLATES);
+        const list = stored ? JSON.parse(stored) : [];
+        const localMatch = list.find(t => t && t.id === tplId);
+        if (localMatch) return localMatch;
+      } catch (e) {}
+
+      // 2. Check Firestore SDK
+      if (this.isFirebaseReady && this.firestore) {
+        try {
+          const doc = await this.firestore.collection('registrations').doc(docId).get();
+          if (doc.exists) return doc.data();
+        } catch (e) {}
+      }
+
+      // 3. Fallback Firestore REST API (works without Firebase SDK auth)
+      try {
+        if (typeof fetch === 'function') {
+          const restRes = await fetch(`https://firestore.googleapis.com/v1/projects/aws-sbg-skit/databases/(default)/documents/registrations/${encodeURIComponent(docId)}`);
+          if (restRes.ok) {
+            const restJson = await restRes.json();
+            if (restJson && restJson.fields) {
+              return this._decodeFirestoreFields(restJson.fields);
+            }
+          }
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    async saveCustomTemplate(tplData) {
+      if (!tplData || !tplData.id) throw new Error('Custom template data is required.');
+      const now = new Date().toISOString();
+      const record = {
+        ...tplData,
+        recordType: 'cert_template',
+        isCustom: true,
+        updatedAt: now,
+        createdAt: tplData.createdAt || now
+      };
+
+      let list = [];
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_CERT_TEMPLATES);
+        list = stored ? JSON.parse(stored) : [];
+      } catch (e) {
+        list = [];
+      }
+
+      const idx = list.findIndex(t => t && t.id === record.id);
+      if (idx !== -1) list[idx] = record;
+      else list.unshift(record);
+
+      try {
+        localStorage.setItem(STORAGE_KEY_CERT_TEMPLATES, JSON.stringify(list));
+      } catch (e) {}
+
+      await this._writeFirestoreRegDoc(this._templateDocId(record.id), record);
+      return record;
+    }
+
+    async deleteCustomTemplate(tplId) {
+      if (!tplId) return { success: false };
+      let list = [];
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_CERT_TEMPLATES);
+        list = stored ? JSON.parse(stored) : [];
+      } catch (e) {
+        list = [];
+      }
+      list = list.filter(t => t && t.id !== tplId);
+      try {
+        localStorage.setItem(STORAGE_KEY_CERT_TEMPLATES, JSON.stringify(list));
+      } catch (e) {}
+
+      const docId = this._templateDocId(tplId);
+      if (this.isFirebaseReady && this.firestore) {
+        try {
+          await this.firestore.collection('registrations').doc(docId).delete();
+        } catch (e) {}
+      }
+      return { success: true };
     }
 
     _decodeFirestoreFields(fields) {

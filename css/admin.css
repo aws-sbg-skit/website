@@ -1458,6 +1458,142 @@ textarea.form-control {
   margin: 0;
 }
 
+/* Custom Template Upload & Auto-Process Controls */
+.cert-upload-card {
+  border-style: dashed;
+  border-color: rgba(255, 153, 0, 0.35);
+  background: rgba(255, 153, 0, 0.02);
+}
+
+.cert-upload-card:hover,
+.cert-upload-card.dragover {
+  border-color: var(--orange);
+  background: rgba(255, 153, 0, 0.08);
+}
+
+.cert-upload-dropzone {
+  width: 100%;
+  aspect-ratio: 1.414 / 1;
+  border-radius: 6px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 14px;
+  margin-bottom: 10px;
+  color: var(--text-dim);
+}
+
+.cert-upload-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 153, 0, 0.12);
+  color: var(--orange-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.cert-upload-dropzone strong {
+  font-size: 13px;
+  color: var(--text);
+  font-family: var(--display);
+}
+
+.cert-upload-dropzone span {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.cert-custom-detected {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0 8px;
+}
+
+.cert-detected-pill {
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.cert-accent-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.cert-custom-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.cert-custom-controls select {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-family: var(--mono);
+}
+
+.cert-custom-footer-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.cert-mask-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.cert-delete-tpl-btn {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-family: var(--mono);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cert-delete-tpl-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #f87171;
+}
+
 /* Certificate Status Badges */
 .badge-cert-ready {
   background: rgba(0, 230, 118, 0.15);

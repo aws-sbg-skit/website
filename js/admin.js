@@ -126,6 +126,7 @@
   const certCustomTextInput = document.getElementById('certCustomTextInput');
   const formatCard1 = document.getElementById('formatCard1');
   const formatCard2 = document.getElementById('formatCard2');
+  const formatCard3 = document.getElementById('formatCard3');
   const certAttendeeCountLabel = document.getElementById('certAttendeeCountLabel');
   const btnPreviewSelectedCert = document.getElementById('btnPreviewSelectedCert');
   const btnBulkGenerateCerts = document.getElementById('btnBulkGenerateCerts');
@@ -179,10 +180,17 @@
   let cachedRegistrations = [];
   let cachedChampions = [];
   let cachedCertificates = [];
+  let cachedCustomTemplates = [];
   let currentPreviewCanvas = null;
   let currentPreviewCertId = '';
   let activeCertFormat = 'format1';
   let bulkEmailScopedRegs = null;
+
+  const certFormatCardsGrid = document.getElementById('certFormatCardsGrid');
+  const uploadCustomTemplateCard = document.getElementById('uploadCustomTemplateCard');
+  const uploadCustomTemplateInput = document.getElementById('uploadCustomTemplateInput');
+  const certUploadTitle = document.getElementById('certUploadTitle');
+  const certUploadSubtitle = document.getElementById('certUploadSubtitle');
 
   // ===================================================
   // INITIALIZATION & AUTH STATE
@@ -234,7 +242,7 @@
 
   async function loadDashboardData() {
     updateDbStatusBadge();
-    await Promise.all([loadEvents(), loadRegistrations(), loadChampions(), loadCertificates()]);
+    await Promise.all([loadEvents(), loadRegistrations(), loadChampions(), loadCertificates(), loadCustomTemplates()]);
     updateStats();
     loadFirebaseConfigView();
   }
@@ -1091,26 +1099,187 @@
     }
   }
 
+  function getTemplateDisplayName(formatKey) {
+    if (formatKey === 'format1') return 'Format 1: Dark Builder';
+    if (formatKey === 'format2') return 'Format 2: Light Cloud';
+    if (formatKey === 'format3') return 'Format 3: Brand Refresh Membership';
+    const custom = cachedCustomTemplates.find(t => t.id === formatKey);
+    return custom ? custom.name : 'Custom Template';
+  }
+
   function getSelectedCertFormat() {
     const radio = document.querySelector('input[name="certFormatChoice"]:checked');
     return radio ? radio.value : activeCertFormat;
   }
 
   function setSelectedCertFormat(formatKey) {
-    activeCertFormat = formatKey === 'format2' ? 'format2' : 'format1';
-    const radio = document.querySelector(`input[name="certFormatChoice"][value="${activeCertFormat}"]`);
-    if (radio) radio.checked = true;
+    const existsCustom = cachedCustomTemplates.some(t => t.id === formatKey);
+    activeCertFormat = (formatKey === 'format2' || formatKey === 'format3' || existsCustom) ? formatKey : 'format1';
 
-    if (formatCard1) formatCard1.classList.toggle('active', activeCertFormat === 'format1');
-    if (formatCard2) formatCard2.classList.toggle('active', activeCertFormat === 'format2');
-
-    const check1 = formatCard1 ? formatCard1.querySelector('.format-check') : null;
-    const check2 = formatCard2 ? formatCard2.querySelector('.format-check') : null;
-    if (check1) check1.textContent = activeCertFormat === 'format1' ? '✓ Active' : 'Select';
-    if (check2) check2.textContent = activeCertFormat === 'format2' ? '✓ Active' : 'Select';
+    document.querySelectorAll('#certFormatCardsGrid .cert-format-card[data-format-key], #formatCard1, #formatCard2, #formatCard3').forEach(card => {
+      const cardKey = card.id === 'formatCard1'
+        ? 'format1'
+        : (card.id === 'formatCard2' ? 'format2' : (card.id === 'formatCard3' ? 'format3' : card.dataset.formatKey));
+      const isSelected = cardKey === activeCertFormat;
+      card.classList.toggle('active', isSelected);
+      const radio = card.querySelector('input[name="certFormatChoice"]');
+      if (radio) radio.checked = isSelected;
+      const badge = card.querySelector('.format-check');
+      if (badge) badge.textContent = isSelected ? '✓ Active' : 'Select';
+    });
 
     if (certEmailFormatBadge) {
-      certEmailFormatBadge.textContent = activeCertFormat === 'format1' ? 'Format 1: Dark Builder' : 'Format 2: Light Cloud';
+      certEmailFormatBadge.textContent = getTemplateDisplayName(activeCertFormat);
+    }
+  }
+
+  async function loadCustomTemplates() {
+    try {
+      cachedCustomTemplates = await service.getCustomTemplates();
+      if (window.AwsCertificateEngine) {
+        cachedCustomTemplates.forEach(tpl => {
+          window.AwsCertificateEngine.setCustomTemplate(tpl.id, tpl);
+        });
+      }
+      renderCustomTemplateCards();
+    } catch (err) {
+      console.warn('Could not load custom certificate templates:', err);
+    }
+  }
+
+  function renderCustomTemplateCards() {
+    if (!certFormatCardsGrid || !uploadCustomTemplateCard) return;
+
+    certFormatCardsGrid.querySelectorAll('.cert-custom-template-card').forEach(el => el.remove());
+
+    cachedCustomTemplates.forEach(tpl => {
+      const card = document.createElement('label');
+      card.className = 'cert-format-card cert-custom-template-card' + (activeCertFormat === tpl.id ? ' active' : '');
+      card.dataset.formatKey = tpl.id;
+      const isActive = activeCertFormat === tpl.id;
+      const layoutLabel = tpl.layoutMode === 'bento' ? 'AWS Bento' : 'Centered';
+      const themeLabel = tpl.theme === 'dark' ? 'Dark' : 'Light';
+      const accent = tpl.accentColor || '#ff9900';
+
+      card.innerHTML = `
+        <input type="radio" name="certFormatChoice" value="${escapeHTML(tpl.id)}" ${isActive ? 'checked' : ''} style="display: none;">
+        <div class="cert-format-preview">
+          <img src="${tpl.bgUrl}" alt="${escapeHTML(tpl.name)}" style="width: 100%; height: auto; border-radius: 6px; display: block;">
+        </div>
+        <div class="cert-format-meta">
+          <div class="format-header">
+            <strong title="${escapeHTML(tpl.name)}">${escapeHTML(tpl.name)}</strong>
+            <span class="format-check">${isActive ? '✓ Active' : 'Select'}</span>
+          </div>
+          <div class="cert-custom-detected">
+            <span class="cert-detected-pill">${themeLabel} Theme</span>
+            <span class="cert-detected-pill">${layoutLabel}</span>
+            <span class="cert-detected-pill"><span class="cert-accent-swatch" style="background:${escapeHTML(accent)}"></span>${escapeHTML(accent)}</span>
+          </div>
+          <div class="cert-custom-controls">
+            <select class="tpl-layout-select" title="Choose text placement layout">
+              <option value="auto" ${(tpl.layoutOverride || 'auto') === 'auto' ? 'selected' : ''}>Layout: Auto (${tpl.detectedLayout === 'bento' ? 'Bento' : 'Center'})</option>
+              <option value="bento" ${tpl.layoutOverride === 'bento' ? 'selected' : ''}>Layout: AWS Bento Right</option>
+              <option value="centered" ${tpl.layoutOverride === 'centered' ? 'selected' : ''}>Layout: Centered Classic</option>
+            </select>
+            <select class="tpl-theme-select" title="Choose text contrast theme">
+              <option value="auto" ${(tpl.themeOverride || 'auto') === 'auto' ? 'selected' : ''}>Text: Auto (${tpl.detectedTheme === 'dark' ? 'Light' : 'Dark'})</option>
+              <option value="dark" ${tpl.themeOverride === 'dark' ? 'selected' : ''}>Text: White (Dark BG)</option>
+              <option value="light" ${tpl.themeOverride === 'light' ? 'selected' : ''}>Text: Dark (Light BG)</option>
+            </select>
+            <div class="cert-custom-footer-row">
+              <label class="cert-mask-toggle" title="Erase baked placeholder text inside recipient area">
+                <input type="checkbox" class="tpl-mask-checkbox" ${tpl.clearTextArea !== false ? 'checked' : ''}>
+                <span>Clear placeholder box</span>
+              </label>
+              <button type="button" class="cert-delete-tpl-btn" title="Remove this custom template">Delete</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.cert-custom-controls')) return;
+        setSelectedCertFormat(tpl.id);
+      });
+
+      const controls = card.querySelector('.cert-custom-controls');
+      if (controls) {
+        controls.addEventListener('click', (e) => e.stopPropagation());
+      }
+
+      const layoutSel = card.querySelector('.tpl-layout-select');
+      const themeSel = card.querySelector('.tpl-theme-select');
+      const maskCb = card.querySelector('.tpl-mask-checkbox');
+      const delBtn = card.querySelector('.cert-delete-tpl-btn');
+
+      const updateTemplateOverrides = async () => {
+        const updated = window.AwsCertificateEngine.buildTemplateConfig(tpl, {
+          layoutMode: layoutSel ? layoutSel.value : 'auto',
+          theme: themeSel ? themeSel.value : 'auto',
+          clearTextArea: maskCb ? maskCb.checked : true
+        });
+        window.AwsCertificateEngine.setCustomTemplate(updated.id, updated);
+        const idx = cachedCustomTemplates.findIndex(item => item.id === updated.id);
+        if (idx !== -1) cachedCustomTemplates[idx] = updated;
+        await service.saveCustomTemplate(updated);
+        renderCustomTemplateCards();
+        setSelectedCertFormat(updated.id);
+        showToast(`Updated "${updated.name}" settings.`);
+      };
+
+      if (layoutSel) layoutSel.addEventListener('change', updateTemplateOverrides);
+      if (themeSel) themeSel.addEventListener('change', updateTemplateOverrides);
+      if (maskCb) maskCb.addEventListener('change', updateTemplateOverrides);
+      if (delBtn) {
+        delBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          await service.deleteCustomTemplate(tpl.id);
+          if (window.AwsCertificateEngine) window.AwsCertificateEngine.removeCustomTemplate(tpl.id);
+          cachedCustomTemplates = cachedCustomTemplates.filter(item => item.id !== tpl.id);
+          if (activeCertFormat === tpl.id) activeCertFormat = 'format1';
+          renderCustomTemplateCards();
+          setSelectedCertFormat(activeCertFormat);
+          showToast(`Removed template "${tpl.name}".`);
+        });
+      }
+
+      certFormatCardsGrid.insertBefore(card, uploadCustomTemplateCard);
+    });
+  }
+
+  async function handleCustomTemplateUpload(file) {
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+      showToast('Please upload a PNG, JPG, or WebP template image.', 'error');
+      return;
+    }
+    if (!window.AwsCertificateEngine || typeof window.AwsCertificateEngine.processUploadedTemplateFile !== 'function') {
+      showToast('Certificate processor not loaded yet.', 'error');
+      return;
+    }
+
+    if (certUploadTitle) certUploadTitle.textContent = 'Auto-Processing Template...';
+    if (certUploadSubtitle) certUploadSubtitle.textContent = 'Detecting theme, layout, card zone & QR contrast';
+
+    try {
+      const processed = await window.AwsCertificateEngine.processUploadedTemplateFile(file);
+      await service.saveCustomTemplate(processed);
+      cachedCustomTemplates.unshift(processed);
+      renderCustomTemplateCards();
+      setSelectedCertFormat(processed.id);
+
+      const themeWord = processed.theme === 'dark' ? 'Dark' : 'Light';
+      const layoutWord = processed.layoutMode === 'bento' ? 'AWS Bento' : 'Centered';
+      showToast(`Processed "${processed.name}": ${themeWord} theme • ${layoutWord} layout • Accent ${processed.accentColor}!`);
+    } catch (err) {
+      console.error('Custom template upload failed:', err);
+      showToast(`Template error: ${err.message}`, 'error');
+    } finally {
+      if (certUploadTitle) certUploadTitle.textContent = 'Upload Your Template';
+      if (certUploadSubtitle) certUploadSubtitle.textContent = 'Drop PNG / JPG / WebP or click to browse';
+      if (uploadCustomTemplateInput) uploadCustomTemplateInput.value = '';
     }
   }
 
@@ -1365,7 +1534,7 @@
       certPreviewModalTitle.textContent = `Certificate — ${attendeeName}`;
     }
     if (certPreviewModalSub) {
-      certPreviewModalSub.textContent = `${ev ? ev.title : 'Event'} • Template: ${templateKey === 'format1' ? 'Dark Builder' : 'Light Cloud'}`;
+      certPreviewModalSub.textContent = `${ev ? ev.title : 'Event'} • Template: ${getTemplateDisplayName(templateKey)}`;
     }
     if (certPreviewModalId) {
       certPreviewModalId.textContent = result.certificateId;
@@ -1876,7 +2045,7 @@
 
     if (certEmailFormatBadge) {
       const fmt = getSelectedCertFormat();
-      certEmailFormatBadge.textContent = fmt === 'format1' ? 'Format 1: Dark Builder' : 'Format 2: Light Cloud';
+      certEmailFormatBadge.textContent = getTemplateDisplayName(fmt);
     }
     if (certEmailProgressContainer) certEmailProgressContainer.style.display = 'none';
 
@@ -2670,6 +2839,34 @@
     if (certEventFilter) certEventFilter.addEventListener('change', onCertEventChanged);
     if (formatCard1) formatCard1.addEventListener('click', () => setSelectedCertFormat('format1'));
     if (formatCard2) formatCard2.addEventListener('click', () => setSelectedCertFormat('format2'));
+    if (formatCard3) {
+      formatCard3.addEventListener('click', () => {
+        if (certRoleSelect) certRoleSelect.value = 'membership';
+        if (certIssueDateInput) certIssueDateInput.value = 'May–Dec, 2026';
+        setSelectedCertFormat('format3');
+      });
+    }
+    if (uploadCustomTemplateInput) {
+      uploadCustomTemplateInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleCustomTemplateUpload(file);
+      });
+    }
+    if (uploadCustomTemplateCard) {
+      uploadCustomTemplateCard.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadCustomTemplateCard.classList.add('dragover');
+      });
+      uploadCustomTemplateCard.addEventListener('dragleave', () => {
+        uploadCustomTemplateCard.classList.remove('dragover');
+      });
+      uploadCustomTemplateCard.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadCustomTemplateCard.classList.remove('dragover');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleCustomTemplateUpload(file);
+      });
+    }
     if (certRoleSelect) {
       certRoleSelect.addEventListener('change', () => {
         const isCustom = certRoleSelect.value === 'custom';
