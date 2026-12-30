@@ -1052,10 +1052,30 @@
     }
   }
 
+  const MEMBERSHIP_VIRTUAL_EVENT = {
+    id: 'membership-may-dec-2026',
+    title: 'AWS SBG SKIT Membership',
+    dateDisplay: 'May–Dec, 2026',
+    date: 'May–Dec, 2026',
+    category: 'Membership',
+    description: ''
+  };
+
+  function findTargetCertEvent(eventId) {
+    if (!eventId) return null;
+    if (eventId === MEMBERSHIP_VIRTUAL_EVENT.id) return MEMBERSHIP_VIRTUAL_EVENT;
+    return cachedEvents.find(e => e.id === eventId) || null;
+  }
+
   function populateCertEventFilterDropdown() {
     if (!certEventFilter) return;
     const currentVal = certEventFilter.value;
     certEventFilter.innerHTML = '<option value="">-- Choose Event --</option>';
+
+    const memOpt = document.createElement('option');
+    memOpt.value = MEMBERSHIP_VIRTUAL_EVENT.id;
+    memOpt.textContent = 'Membership — AWS SBG SKIT (May–Dec, 2026)';
+    certEventFilter.appendChild(memOpt);
 
     cachedEvents.forEach(ev => {
       const opt = document.createElement('option');
@@ -1064,7 +1084,7 @@
       certEventFilter.appendChild(opt);
     });
 
-    if (currentVal && cachedEvents.some(ev => ev.id === currentVal)) {
+    if (currentVal && (currentVal === MEMBERSHIP_VIRTUAL_EVENT.id || cachedEvents.some(ev => ev.id === currentVal))) {
       certEventFilter.value = currentVal;
     } else if (cachedEvents.length > 0) {
       certEventFilter.value = cachedEvents[0].id;
@@ -1074,20 +1094,39 @@
 
   function onCertEventChanged() {
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const isMembership = selectedEventId === MEMBERSHIP_VIRTUAL_EVENT.id;
+    const pullMembersBtn = document.getElementById('btnPullCommunityMembers');
+    if (pullMembersBtn) {
+      pullMembersBtn.style.display = isMembership ? 'inline-flex' : 'none';
+    }
+
+    const ev = findTargetCertEvent(selectedEventId);
     if (ev) {
-      const rawDate = ev.dateDisplay || ev.date || '15 Nov, 2026';
-      if (certIssueDateInput) {
-        // Automatically standardize date to "15 Nov, 2026"
-        certIssueDateInput.value = window.AwsCertificateEngine && typeof window.AwsCertificateEngine.formatCertDate === 'function'
-          ? window.AwsCertificateEngine.formatCertDate(rawDate)
-          : rawDate.replace(/(\d+)(st|nd|rd|th)/gi, '$1');
-      }
-      if (certDescInput) {
-        let desc = ev.description ? ev.description.slice(0, 40) : (ev.category || 'cloud workshop');
-        if (desc.length > 40) desc = desc.slice(0, 40);
-        certDescInput.value = desc;
-        updateCertDescCharCount();
+      if (isMembership) {
+        if (certRoleSelect) certRoleSelect.value = 'membership';
+        if (certIssueDateInput) certIssueDateInput.value = 'May–Dec, 2026';
+        if (certDescInput) {
+          certDescInput.value = '';
+          updateCertDescCharCount();
+        }
+        setSelectedCertFormat('format3');
+      } else {
+        if (certRoleSelect && certRoleSelect.value === 'membership') {
+          certRoleSelect.value = 'participant';
+        }
+        const rawDate = ev.dateDisplay || ev.date || '15 Nov, 2026';
+        if (certIssueDateInput) {
+          // Automatically standardize date to "15 Nov, 2026"
+          certIssueDateInput.value = window.AwsCertificateEngine && typeof window.AwsCertificateEngine.formatCertDate === 'function'
+            ? window.AwsCertificateEngine.formatCertDate(rawDate)
+            : rawDate.replace(/(\d+)(st|nd|rd|th)/gi, '$1');
+        }
+        if (certDescInput) {
+          let desc = ev.description ? ev.description.slice(0, 40) : (ev.category || 'cloud workshop');
+          if (desc.length > 40) desc = desc.slice(0, 40);
+          certDescInput.value = desc;
+          updateCertDescCharCount();
+        }
       }
     }
     renderCertificatesTable();
@@ -1498,7 +1537,7 @@
   // Live Preview Modal logic
   async function previewCert(regId) {
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     const reg = cachedRegistrations.find(r => r.id === regId);
     if (!reg) return;
 
@@ -1564,7 +1603,7 @@
 
   async function downloadCertPng(regId) {
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     const reg = cachedRegistrations.find(r => r.id === regId);
     if (!reg) return;
 
@@ -1591,7 +1630,7 @@
 
   async function downloadCertPdf(regId) {
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     const reg = cachedRegistrations.find(r => r.id === regId);
     if (!reg) return;
 
@@ -1618,7 +1657,7 @@
 
   async function emailSingleCert(regId) {
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     const reg = cachedRegistrations.find(r => r.id === regId);
     if (!reg) return;
 
@@ -1734,7 +1773,7 @@
   // Bulk Actions
   async function handleBulkGenerateCerts() {
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     if (!ev) {
       showToast('Please select an event first.', 'error');
       return;
@@ -1806,7 +1845,7 @@
     }
 
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     if (!ev) {
       showToast('Please select an event first.', 'error');
       return;
@@ -1882,13 +1921,63 @@
     }
   }
 
+  async function handlePullCommunityMembers() {
+    const existingEmails = new Set(
+      cachedRegistrations
+        .filter(r => r.eventId === MEMBERSHIP_VIRTUAL_EVENT.id && r.email)
+        .map(r => r.email.toLowerCase())
+    );
+
+    const uniqueByEmail = new Map();
+    cachedRegistrations.forEach(r => {
+      if (r.eventId === MEMBERSHIP_VIRTUAL_EVENT.id) return;
+      const email = (r.email || '').trim().toLowerCase();
+      const name = (r.fullName || r.name || '').trim();
+      if (!email || !name || existingEmails.has(email) || uniqueByEmail.has(email)) return;
+      uniqueByEmail.set(email, r);
+    });
+
+    if (uniqueByEmail.size === 0) {
+      showToast('All registered community members are already in the Membership list (or upload an Excel/CSV).', 'info');
+      return;
+    }
+
+    let added = 0;
+    for (const [email, src] of uniqueByEmail.entries()) {
+      const regData = {
+        id: 'reg_mem_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+        eventId: MEMBERSHIP_VIRTUAL_EVENT.id,
+        eventTitle: MEMBERSHIP_VIRTUAL_EVENT.title,
+        eventDate: MEMBERSHIP_VIRTUAL_EVENT.dateDisplay,
+        fullName: (src.fullName || src.name || 'Member').trim(),
+        email: email,
+        phone: src.phone || '',
+        branch: src.branch || 'CSE',
+        year: src.year || '',
+        rollNumber: src.rollNumber || '',
+        college: src.college || 'SKIT Jaipur',
+        query: 'Imported community member (May–Dec, 2026)',
+        registeredAt: new Date().toISOString()
+      };
+      cachedRegistrations.unshift(regData);
+      if (service && typeof service._writeFirestoreRegDoc === 'function') {
+        service._writeFirestoreRegDoc(regData.id, regData).catch(() => {});
+      }
+      added++;
+    }
+
+    localStorage.setItem('aws_sbg_registrations', JSON.stringify(cachedRegistrations));
+    renderCertificatesTable();
+    showToast(`Imported ${added} unique community member(s) for Membership Certificates!`);
+  }
+
   // Excel / CSV Participant Upload
   function handleExcelUpload(e) {
     const file = e.target.files[0];
     if (!file) return;
 
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     if (!ev) {
       showToast('Please select a target event before uploading participants Excel.', 'error');
       uploadExcelInput.value = '';
@@ -1976,7 +2065,7 @@
           }
         }
 
-        localStorage.setItem('aws_sbg_registrations_v1', JSON.stringify(cachedRegistrations));
+        localStorage.setItem('aws_sbg_registrations', JSON.stringify(cachedRegistrations));
         await loadCertificates();
         renderCertificatesTable();
         showToast(`Successfully imported ${importedCount} participants from Excel! All certificates generated.`);
@@ -1996,7 +2085,7 @@
       targetRegId = null;
     }
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     if (!ev) {
       showToast('Please select an event first.', 'error');
       return;
@@ -2170,7 +2259,7 @@
 
   async function handleCopyCertLinksCsv() {
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     const eventRegs = getEventRegistrationsForCert();
 
     if (!ev || eventRegs.length === 0) {
@@ -2204,7 +2293,7 @@
 
   function handleBulkEmailMailto() {
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     const eventRegs = bulkEmailScopedRegs && bulkEmailScopedRegs.length > 0 ? bulkEmailScopedRegs : getSelectedEventRegistrationsForCert();
 
     if (!ev || eventRegs.length === 0) {
@@ -2233,7 +2322,7 @@
   // Automated Bulk Email Dispatch with Certificate Attachment
   async function handleBulkEmailDispatch() {
     const selectedEventId = certEventFilter ? certEventFilter.value : '';
-    const ev = cachedEvents.find(e => e.id === selectedEventId);
+    const ev = findTargetCertEvent(selectedEventId);
     const eventRegs = bulkEmailScopedRegs && bulkEmailScopedRegs.length > 0 ? bulkEmailScopedRegs : getSelectedEventRegistrationsForCert();
 
     if (!ev || eventRegs.length === 0) {
@@ -2881,6 +2970,8 @@
     if (btnBulkEmailCerts) btnBulkEmailCerts.addEventListener('click', () => openBulkEmailModal(null));
     if (certDescInput) certDescInput.addEventListener('input', updateCertDescCharCount);
     if (uploadExcelInput) uploadExcelInput.addEventListener('change', handleExcelUpload);
+    const pullMembersBtn = document.getElementById('btnPullCommunityMembers');
+    if (pullMembersBtn) pullMembersBtn.addEventListener('click', handlePullCommunityMembers);
     if (btnTestSmtpConnection) btnTestSmtpConnection.addEventListener('click', handleTestSmtpConnection);
 
     if (selectAllCertsCheckbox) {
